@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
-import { Box, Drawer, Stack, Toolbar } from '@mui/material';
+import { Box, Drawer, Stack, Toolbar, useMediaQuery } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 
 import { Outlet } from 'react-router-dom';
 
@@ -20,13 +21,47 @@ import SidebarRoad from '@/components/layout/SidebarRoad';
 const expandedWidth = 260;
 const collapsedWidth = 72;
 
+// ✅ جمع/باز بودن سایدبار در همین مرورگر به خاطر سپرده می‌شود
+const COLLAPSED_KEY = 'sidebar_collapsed';
+
+const readCollapsed = () => {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+const saveCollapsed = (collapsed) => {
+  try {
+    localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0');
+  } catch {
+    // ذخیره نشد (مثلاً حالت خصوصی مرورگر)؛ فقط تا بارگذاری بعدی یادش نمی‌ماند
+  }
+};
+
 function MainLayout() {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const theme = useTheme();
+  // ✅ در موبایل/تبلت سایدبار جا نمی‌گیرد: به‌صورت پنل روی صفحه باز و بسته می‌شود
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const { can } = useAuth();
   const { tenant } = useTenantContext();
 
-  const drawerWidth = sidebarOpen ? expandedWidth : collapsedWidth;
+  const drawerWidth = collapsed ? collapsedWidth : expandedWidth;
+
+  const toggleSidebar = () => {
+    if (isMobile) {
+      setMobileOpen((prev) => !prev);
+      return;
+    }
+    const next = !collapsed;
+    setCollapsed(next);
+    saveCollapsed(next);
+  };
 
   // قابلیت‌هایی که سوپرادمین برای هر سازمان جدا روشن/خاموش می‌کند (آیتم‌های منو با `feature`)
   const vehicleRequestsEnabled = !!tenant?.vehicleRequestsEnabled;
@@ -41,39 +76,72 @@ function MainLayout() {
 
   return (
     <Box sx={{ display: 'flex' }}>
-      <AppHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+      <AppHeader
+        sidebarOpen={isMobile ? mobileOpen : !collapsed}
+        onToggleSidebar={toggleSidebar}
+      />
 
-      <Drawer
-        variant="permanent"
-        sx={{
-          width: drawerWidth,
-          flexShrink: 0,
-
-          '& .MuiDrawer-paper': {
+      {isMobile ? (
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          ModalProps={{ keepMounted: true }}
+          sx={{
+            '& .MuiDrawer-paper': {
+              width: expandedWidth,
+              boxSizing: 'border-box',
+              bgcolor: 'sidebar.main',
+            },
+          }}
+        >
+          {/* انتخاب یک صفحه، پنل را می‌بندد */}
+          <Box
+            sx={{ display: 'contents' }}
+            onClick={(event) => {
+              if (event.target.closest('a')) setMobileOpen(false);
+            }}
+          >
+            <SidebarRoad />
+            <BatoroLogo />
+            <AppSidebar items={visibleMenuItems} collapsed={false} />
+          </Box>
+        </Drawer>
+      ) : (
+        <Drawer
+          variant="permanent"
+          sx={{
             width: drawerWidth,
-            overflowX: 'hidden',
+            flexShrink: 0,
             transition: 'width .3s ease',
-            boxSizing: 'border-box',
-            bgcolor: 'sidebar.main',
-            borderLeft: '1px solid',
-            borderLeftColor: 'divider',
-            borderRight: 'none',
-          },
-        }}
-      >
-        <SidebarRoad />
 
-        {/* ✅ لوگوی باتورو در جایگاه بالای سایدبار (قبلاً یک Toolbar خالی هم‌ارتفاع نوار بالا) */}
-        <BatoroLogo collapsed={!sidebarOpen} />
+            '& .MuiDrawer-paper': {
+              width: drawerWidth,
+              overflowX: 'hidden',
+              transition: 'width .3s ease',
+              boxSizing: 'border-box',
+              bgcolor: 'sidebar.main',
+              borderLeft: '1px solid',
+              borderLeftColor: 'divider',
+              borderRight: 'none',
+            },
+          }}
+        >
+          <SidebarRoad />
 
-        <AppSidebar items={visibleMenuItems} collapsed={!sidebarOpen} />
-      </Drawer>
+          {/* ✅ لوگوی باتورو در جایگاه بالای سایدبار (قبلاً یک Toolbar خالی هم‌ارتفاع نوار بالا) */}
+          <BatoroLogo collapsed={collapsed} />
+
+          <AppSidebar items={visibleMenuItems} collapsed={collapsed} />
+        </Drawer>
+      )}
 
       <Box
         component="main"
         sx={{
           flexGrow: 1,
-          p: 3,
+          minWidth: 0, // ✅ جدول‌های پهن، صفحه را از کنار سایدبار بیرون نزنند
+          p: { xs: 2, md: 3 },
           bgcolor: 'background.default',
           minHeight: '100vh',
           position: 'relative', // ✅ اضافه شد — تا Overlay نقشه فقط همینجا محدود بمونه

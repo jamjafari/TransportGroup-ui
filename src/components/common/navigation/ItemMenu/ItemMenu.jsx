@@ -6,7 +6,11 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  ListSubheader,
+  Popover,
+  Tooltip,
 } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
@@ -96,14 +100,39 @@ const ItemMenu = ({ item, collapsed, level = 0, open: openProp, onToggle }) => {
   const childActive =
     hasChildren && isDescendantActive(item, location.pathname);
 
+  // ✅ حالت جمع‌شده: راهنمای نام آیتم و منوی شناورِ زیرمنوها، به سمت محتوای صفحه.
+  // جای Tooltip/Popover با جاوااسکریپت حساب می‌شود و افزونه‌ی RTL آن را برنمی‌گرداند،
+  // پس سمت آن بر اساس جهت صفحه انتخاب می‌شود (سایدبار در فارسی سمت راست است).
+  const isRtl = useTheme().direction === 'rtl';
+  const towardContent = isRtl ? 'left' : 'right';
+  const towardSidebar = isRtl ? 'right' : 'left';
+  const [flyoutAnchor, setFlyoutAnchor] = useState(null);
+
+  const withTooltip = (node) =>
+    collapsed ? (
+      <Tooltip
+        title={t(item.label)}
+        placement={towardContent}
+        arrow
+        disableHoverListener={Boolean(flyoutAnchor)}
+      >
+        {node}
+      </Tooltip>
+    ) : (
+      node
+    );
+
   if (hasChildren) {
     return (
       <>
+        {withTooltip(
         <ListItemButton
-          onClick={() => {
+          onClick={(event) => {
             triggerPressEffect();
-            toggle();
+            if (collapsed) setFlyoutAnchor(event.currentTarget);
+            else toggle();
           }}
+          aria-haspopup={collapsed ? 'menu' : undefined}
           disabled={item.disabled}
           sx={{
             ...itemSx(collapsed, level),
@@ -125,7 +154,48 @@ const ItemMenu = ({ item, collapsed, level = 0, open: openProp, onToggle }) => {
 
           {!collapsed && <ListItemText primary={t(item.label)} />}
           {!collapsed && (open ? <ExpandLessIcon /> : <ExpandMoreIcon />)}
-        </ListItemButton>
+        </ListItemButton>,
+        )}
+
+        {collapsed && (
+          <Popover
+            open={Boolean(flyoutAnchor)}
+            anchorEl={flyoutAnchor}
+            onClose={() => setFlyoutAnchor(null)}
+            anchorOrigin={{ vertical: 'top', horizontal: towardContent }}
+            transformOrigin={{ vertical: 'top', horizontal: towardSidebar }}
+            // انتخاب یک صفحه منوی شناور را می‌بندد
+            onClick={(event) => {
+              if (event.target.closest('a')) setFlyoutAnchor(null);
+            }}
+            slotProps={{
+              paper: {
+                sx: { bgcolor: 'sidebar.main', minWidth: 230, maxHeight: '70vh', mx: 0.5 },
+              },
+            }}
+          >
+            <List
+              disablePadding
+              subheader={
+                <ListSubheader
+                  sx={{ bgcolor: 'sidebar.main', color: 'sidebar.text', fontWeight: 900, lineHeight: '40px' }}
+                >
+                  {t(item.label)}
+                </ListSubheader>
+              }
+            >
+              {item.children.map((child) => (
+                <ItemMenu
+                  key={child.id}
+                  item={child}
+                  collapsed={false}
+                  open={openChildId === child.id}
+                  onToggle={handleChildToggle}
+                />
+              ))}
+            </List>
+          </Popover>
+        )}
 
         {!collapsed && (
           <Collapse in={open} timeout="auto" unmountOnExit>
@@ -147,12 +217,13 @@ const ItemMenu = ({ item, collapsed, level = 0, open: openProp, onToggle }) => {
     );
   }
 
-  return (
+  return withTooltip(
     <ListItemButton
       component={NavLink}
       to={item.path}
       disabled={item.disabled}
       onClick={triggerPressEffect}
+      aria-label={collapsed ? t(item.label) : undefined}
       sx={{
         ...itemSx(collapsed, level),
         ...pressSx(pressed),
@@ -170,7 +241,7 @@ const ItemMenu = ({ item, collapsed, level = 0, open: openProp, onToggle }) => {
       </ListItemIcon>
 
       {!collapsed && <ListItemText primary={t(item.label)} />}
-    </ListItemButton>
+    </ListItemButton>,
   );
 };
 

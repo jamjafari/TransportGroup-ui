@@ -9,6 +9,10 @@ import { getDrivers } from '@/modules/drivers/api/driverApi';
 import { getExpenses } from '@/modules/expenses/api/expenseApi';
 import { getServices } from '@/modules/services/api/serviceApi';
 import { getFuelRecords } from '@/modules/fuelrecords/api/fuelRecordApi';
+import { getInsurances } from '@/modules/insurances/api/insuranceApi';
+import { getInspections } from '@/modules/fleet/inspections/api/inspectionApi';
+import { getVendors } from '@/modules/vendors/api/vendorApi';
+import { getTires } from '@/modules/Tires/api/tireApi';
 import { formatDate } from '@/utils';
 
 // مقایسه بدون فاصله، خط تیره و حروف کوچک/بزرگ: «12ب345-67» == «12 ب 345 67»
@@ -61,6 +65,47 @@ const invoiceSection = ({ key, label, ownerType, module, editPath, load, dateFie
 });
 
 export const SECTIONS = {
+  // فاکتور خرید لاستیک ⇐ لاستیک جدید (مشخصات لاستیک در فاکتور نیست؛ کاربر وارد می‌کند)
+  tires: {
+    key: 'tires',
+    label: 'لاستیک‌ها',
+    ownerType: ATTACHMENT_OWNER_TYPE.TIRE,
+    module: 'Tire',
+    category: 0,
+    editPath: (id) => `/tires/edit/${id}`,
+    load: getTires,
+    recordLabel: (r) => [r.brand, r.model, r.size, r.serialNumber].filter(Boolean).join(' — '),
+    match: () => null,
+  },
+  // بیمه‌نامه و معاینه فنی: رکورد خودش (با خودروی مربوط)؛ دسترسی‌اش در برنامه Accident.* است
+  insurances: {
+    key: 'insurances',
+    label: 'بیمه‌نامه‌ها',
+    ownerType: ATTACHMENT_OWNER_TYPE.INSURANCE,
+    module: 'Accident',
+    category: 1,
+    editPath: (id) => `/insurances/edit/${id}`,
+    load: getInsurances,
+    recordLabel: (r) =>
+      [r.policyNumber, r.plateNumber, [formatDate(r.startDate), formatDate(r.endDate)].filter(Boolean).join(' – ')]
+        .filter(Boolean)
+        .join(' — '),
+    match: (r, f) => (f.policyNumber && squash(r.policyNumber) === squash(f.policyNumber) ? 'شماره بیمه‌نامه' : null),
+  },
+  inspections: {
+    key: 'inspections',
+    label: 'معاینه فنی',
+    ownerType: ATTACHMENT_OWNER_TYPE.INSPECTION,
+    module: 'Accident',
+    // صفحه‌ی معاینه فنی مقدار ۱ را «مستندات معاینه فنی» نشان می‌دهد
+    category: 1,
+    editPath: (id) => `/inspections/edit/${id}`,
+    load: getInspections,
+    recordLabel: (r) =>
+      [r.certificateNumber, r.plateNumber, formatDate(r.inspectionDate)].filter(Boolean).join(' — '),
+    match: (r, f) =>
+      f.certificateNumber && squash(r.certificateNumber) === squash(f.certificateNumber) ? 'شماره گواهی' : null,
+  },
   drivers: {
     key: 'drivers',
     label: 'رانندگان',
@@ -95,7 +140,8 @@ export const SECTIONS = {
     editPath: (id) => `/services/edit/${id}`,
     load: getServices,
     dateField: 'serviceDate',
-    recordLabel: (s) => [s.plateNumber, s.servicType, s.vendorName, formatDate(s.serviceDate)].filter(Boolean).join(' — '),
+    recordLabel: (s) =>
+      [s.invoiceNumber, s.plateNumber, s.servicType, s.vendorName, formatDate(s.serviceDate)].filter(Boolean).join(' — '),
   }),
   fuelRecords: invoiceSection({
     key: 'fuelRecords',
@@ -105,7 +151,8 @@ export const SECTIONS = {
     editPath: (id) => `/fuelrecords/edit/${id}`,
     load: getFuelRecords,
     dateField: 'fuelDate',
-    recordLabel: (r) => [r.plateNumber, r.fuelStationName, formatDate(r.fuelDate)].filter(Boolean).join(' — '),
+    recordLabel: (r) =>
+      [r.invoiceNumber, r.plateNumber, r.fuelStationName, formatDate(r.fuelDate)].filter(Boolean).join(' — '),
   }),
 };
 
@@ -114,17 +161,18 @@ export const sectionsFor = (documentType, fields = {}) => {
   switch (documentType) {
     case 'driver_license':
       return [SECTIONS.drivers];
+    // پیش‌فرض: رکورد بیمه‌نامه / معاینه فنی؛ پیوست فقط به مدارک خودرو هم ممکن است
     case 'insurance_policy':
-      return [vehicleSection(1)];
+      return [SECTIONS.insurances, vehicleSection(1)];
     case 'technical_inspection':
-      return [vehicleSection(2)];
+      return [SECTIONS.inspections, vehicleSection(2)];
     case 'vehicle_document':
       return [vehicleSection(3)];
     case 'vehicle_card':
       return [vehicleSection(4)];
     case 'invoice': {
-      const order = { fuel: 'fuelRecords', service: 'services', tire: 'services' }[fields.kind] ?? 'expenses';
-      const all = [SECTIONS.expenses, SECTIONS.services, SECTIONS.fuelRecords];
+      const order = { fuel: 'fuelRecords', service: 'services', tire: 'tires' }[fields.kind] ?? 'expenses';
+      const all = [SECTIONS.expenses, SECTIONS.services, SECTIONS.tires, SECTIONS.fuelRecords];
       return [SECTIONS[order], ...all.filter((s) => s.key !== order)];
     }
     default:
@@ -136,9 +184,33 @@ export const sectionsFor = (documentType, fields = {}) => {
 export const canUseSection = (can, section) => can(`${section.module}.Create`) || can(`${section.module}.Edit`);
 
 // همه‌ی بخش‌ها (برای تصمیم نمایش دکمه‌ی دستیار)
-export const ALL_SECTION_MODULES = ['Vehicle', 'Driver', 'Expense', 'VehicleService', 'FuelRecord'];
+export const ALL_SECTION_MODULES = ['Vehicle', 'Driver', 'Expense', 'VehicleService', 'FuelRecord', 'Accident', 'Tire'];
 
 // ---------------------------------------------------------------- به‌روزرسانی مشخصات خودرو
+
+// خودروی مربوط به سند (بیمه‌نامه، معاینه فنی) از روی پلاک / شاسی / VIN / شماره موتور
+export const findVehicleFor = async (fields) => {
+  const response = await getVehicles();
+  const vehicles = response.success && Array.isArray(response.data) ? response.data : [];
+  const section = vehicleSection(0);
+  return vehicles.find((v) => section.match(v, fields)) ?? null;
+};
+
+// تامین‌کننده‌ی فاکتور از روی نام فروشنده (بدون فاصله و نیم‌فاصله؛ یکی شامل دیگری)
+export const findVendorFor = async (seller) => {
+  const name = squash(seller);
+  if (!name) return null;
+  const response = await getVendors();
+  const vendors = response.success && Array.isArray(response.data) ? response.data : [];
+  return (
+    vendors.find((v) => squash(v.vendorName) === name) ??
+    vendors.find((v) => {
+      const vendor = squash(v.vendorName);
+      return vendor.length >= 3 && (name.includes(vendor) || vendor.includes(name));
+    }) ??
+    null
+  );
+};
 
 // FuelType در برنامه: 1 بنزین، 2 گازوئیل، 3 گاز/دوگانه‌سوز، 4 برقی
 const FUEL_TYPE_BY_ASSISTANT = { gasoline: 1, diesel: 2, cng: 3, dual: 3, electric: 4 };

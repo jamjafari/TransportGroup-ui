@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -6,8 +6,8 @@ import Typography from "@mui/material/Typography";
 import { useNavigate, useParams } from "react-router-dom";
 
 import TireForm from "../components/TireForm";
+import TireDocumentsSection from "../sections/TireDocumentsSection";
 
-import { gregorianYearToJalali } from "@/utils";
 import { AppCard } from "@/components";
 
 import useTire from "../hooks/useTire";
@@ -67,6 +67,9 @@ const TireEditPage = () => {
         <FormSaveErrorProvider error={saveError}>
           <TireForm initialValues={tire} onSubmit={handleSubmit} />
         </FormSaveErrorProvider>
+      </AppCard>
+      <AppCard sx={{ p: 4 }}>
+        <TireDocumentsSection tireId={id} />
       </AppCard>
     </Box>
   );

@@ -1,4 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { Stack } from "@mui/material";
+import { ImportExcelButton, IMPORT_ENTITY } from "@/modules/dataImport";
 
 import { useNavigate } from "react-router-dom";
 
@@ -144,11 +146,13 @@ const MissionListPage = () => {
 
   return (
     <>
-      <AppButton
-        onClick={() => navigate("/missions/create")}
-        sx={{ mb: 2 }}
-        labelKey="ماموریت جدید"
-      />
+      <Stack direction="row" spacing={1} sx={{ mb: 2 }} flexWrap="wrap" useFlexGap>
+        <AppButton
+          onClick={() => navigate("/missions/create")}
+          labelKey="ماموریت جدید"
+        />
+        <ImportExcelButton entityType={IMPORT_ENTITY.MISSION} onImported={() => getMissions()} />
+      </Stack>
 
       <AppDataGrid
         rows={missions}

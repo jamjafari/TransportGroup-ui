@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 
 import Grid from '@mui/material/Grid';
 import i18n from '@/i18n';
@@ -6,7 +6,6 @@ import { formatNumber } from '@/utils';
 
 import {
   AppFormSection,
-  AppSelectform,
   AppTextField,
   AppJalaliDatePicker,
   AppAutocompleteform,
@@ -121,6 +120,31 @@ const ServiceGeneralSection = ({
             onChange={(value) => setFieldValue('serviceDate', value)}
             error={!!errors?.serviceDate}
             helperText={errors?.serviceDate}
+          />
+        </Grid>
+        {/* ✅ هزینه قبلاً در فرم نبود و همیشه ۰ ذخیره می‌شد */}
+        <Grid size={{ xs: 12, md: 6 }}>
+          <AppTextField
+            fullWidth
+            type="number"
+            label="هزینه (تومان)"
+            name="cost"
+            value={values.cost}
+            onChange={onChange}
+            error={!!errors?.cost}
+            helperText={errors?.cost}
+          />
+        </Grid>
+        {/* ✅ برای جلوگیری از ثبت دوباره‌ی یک فاکتور (همان تعمیرگاه + همان شماره) */}
+        <Grid size={{ xs: 12, md: 6 }}>
+          <AppTextField
+            fullWidth
+            label="شماره فاکتور"
+            name="invoiceNumber"
+            value={values.invoiceNumber ?? ''}
+            onChange={onChange}
+            error={!!errors?.invoiceNumber}
+            helperText={errors?.invoiceNumber}
           />
         </Grid>
       </Grid>

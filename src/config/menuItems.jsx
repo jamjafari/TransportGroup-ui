@@ -15,6 +15,9 @@ import RequestQuoteIcon from '@mui/icons-material/RequestQuote';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import CarCrashIcon from '@mui/icons-material/CarCrash';
 import FactCheckIcon from '@mui/icons-material/FactCheck';
+import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 
 // Report Icons
 import RouteIcon from '@mui/icons-material/Route';
@@ -34,6 +37,13 @@ export const menuItems = [
     label: 'داشبورد',
     icon: <DashboardIcon />,
     path: '/dashboard',
+  },
+  {
+    id: 'onboarding',
+    label: 'راه‌اندازی اولیه',
+    icon: <RocketLaunchIcon />,
+    path: '/onboarding',
+    permission: 'Import.Execute',
   },
 
   // =========================================================
@@ -217,6 +227,22 @@ export const menuItems = [
         icon: <PlaceIcon fontSize="small" />,
         path: '/locations',
         permission: 'Location.View',
+      },
+
+      {
+        id: 'excel-assistant',
+        label: 'دستیار هوشمند ورود اطلاعات',
+        icon: <AutoAwesomeIcon fontSize="small" />,
+        path: '/imports/assistant',
+        permission: 'Import.Execute',
+      },
+
+      {
+        id: 'import-history',
+        label: 'سابقه ورود اطلاعات',
+        icon: <UploadFileIcon fontSize="small" />,
+        path: '/imports/history',
+        permission: 'Import.Execute',
       },
     ],
   },

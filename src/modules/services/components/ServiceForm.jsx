@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import Stack from "@mui/material/Stack";
 
 import { AppForm, AppFormActions, AppButton } from "@/components";
@@ -23,6 +23,7 @@ const defaultValues = {
 
   odometerKM: "",
   cost: "",
+  invoiceNumber: "",
 };
 
 const ServiceForm = ({ initialValues = defaultValues, onSubmit }) => {

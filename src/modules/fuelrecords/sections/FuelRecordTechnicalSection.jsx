@@ -1,7 +1,6 @@
-import React, { memo, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 
 import Grid from '@mui/material/Grid';
-import Typography from '@mui/material/Typography';
 
 import {
   AppFormSection,
@@ -122,6 +121,18 @@ const FuelRecordTechnicalSection = ({
             onChange={onChange}
             error={!!errors?.fuelStationName}
             helperText={errors?.fuelStationName}
+          />
+        </Grid>
+        {/* ✅ برای جلوگیری از ثبت دوباره‌ی یک رسید (همان شماره در همان روز) */}
+        <Grid size={{ xs: 12, md: 6 }}>
+          <AppTextField
+            fullWidth
+            label="شماره فاکتور"
+            name="invoiceNumber"
+            value={values.invoiceNumber ?? ''}
+            onChange={onChange}
+            error={!!errors?.invoiceNumber}
+            helperText={errors?.invoiceNumber}
           />
         </Grid>
       </Grid>

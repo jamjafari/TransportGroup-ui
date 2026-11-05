@@ -97,6 +97,10 @@ import {
   TenantAdminsPage,
 } from '@/modules';
 
+import { ImportHistoryPage } from '@/modules/dataImport';
+import { OnboardingPage } from '@/modules/onboarding';
+import { ExcelAssistantPage } from '@/modules/excelAssistant';
+
 import MainLayout from '@/layouts/MainLayout';
 import ProtectedRoute from './ProtectedRoute';
 import PermissionRoute from './PermissionRoute';
@@ -130,6 +134,12 @@ const AppRouter = () => {
             <Route element={<MainLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/change-password" element={<ChangePasswordPage />} />
+              {/* ===== راه‌اندازی اولیه و ورود اطلاعات از اکسل ===== */}
+              <Route element={<PermissionRoute permission="Import.Execute" />}>
+                <Route path="/onboarding" element={<OnboardingPage />} />
+                <Route path="/imports/history" element={<ImportHistoryPage />} />
+                <Route path="/imports/assistant" element={<ExcelAssistantPage />} />
+              </Route>
               {/* ===== گزارش‌ها ===== */}
               <Route element={<PermissionRoute permission="Report.View" />}>
                 <Route

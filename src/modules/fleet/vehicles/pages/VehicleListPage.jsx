@@ -1,4 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { Stack } from "@mui/material";
+import { ImportExcelButton, IMPORT_ENTITY } from "@/modules/dataImport";
 
 import { useNavigate } from "react-router-dom";
 
@@ -112,11 +114,14 @@ const VehicleListPage = () => {
 
   return (
     <>
-      <AppButton
-        onClick={() => navigate("/fleet/vehicles/create")}
-        sx={{ mb: 2 }}
-        labelKey="افزودن خودرو"
-      />
+      <Stack direction="row" spacing={1} sx={{ mb: 2 }} flexWrap="wrap" useFlexGap>
+        <AppButton
+          onClick={() => navigate("/fleet/vehicles/create")}
+          labelKey="افزودن خودرو"
+        />
+        <ImportExcelButton entityType={IMPORT_ENTITY.VEHICLE} onImported={() => getVehicles()} />
+        <ImportExcelButton entityType={IMPORT_ENTITY.VEHICLE_ASSIGNMENT} labelKey="ورود تخصیص خودرو از اکسل" />
+      </Stack>
 
       <AppDataGrid
         rows={vehicles}

@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import Stack from "@mui/material/Stack";
 
 import { AppForm, AppFormActions, AppButton } from "@/components";
@@ -24,6 +24,7 @@ const defaultValues = {
   odometerKM: "",
   fuelType: "",
   fuelStationName: "",
+  invoiceNumber: "",
   description: "--",
 };
 

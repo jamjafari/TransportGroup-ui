@@ -1,4 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { Stack } from "@mui/material";
+import { ImportExcelButton, IMPORT_ENTITY } from "@/modules/dataImport";
 
 import { useNavigate } from "react-router-dom";
 
@@ -84,6 +86,11 @@ const FuelRecordListPage = () => {
         headerName: "ایستگاه سوختگیری",
         width: 130,
       },
+      {
+        field: "invoiceNumber",
+        headerName: "شماره فاکتور",
+        width: 120,
+      },
 
       {
         field: "fuelDate",
@@ -138,11 +145,13 @@ const FuelRecordListPage = () => {
 
   return (
     <>
-      <AppButton
-        onClick={() => navigate("/fuelRecords/create")}
-        sx={{ mb: 2 }}
-        labelKey="سوختگیری جدید"
-      />
+      <Stack direction="row" spacing={1} sx={{ mb: 2 }} flexWrap="wrap" useFlexGap>
+        <AppButton
+          onClick={() => navigate("/fuelRecords/create")}
+          labelKey="سوختگیری جدید"
+        />
+        <ImportExcelButton entityType={IMPORT_ENTITY.FUEL_RECORD} onImported={() => getFuelRecords()} />
+      </Stack>
 
       <AppDataGrid
         rows={fuelRecords}

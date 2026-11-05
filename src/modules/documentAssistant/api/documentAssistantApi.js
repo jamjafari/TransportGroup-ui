@@ -16,9 +16,11 @@ const READ_TIMEOUT_MS = 180 * 1000;
 
 export const getDocumentTypes = () => apiClient.get(`${BASE_URL}/document-types`);
 
-export const analyzeDocument = (file) => {
+// useCloud: فقط وقتی کاربر خودش «خواندن با هوش مصنوعی بیرونی» را خواست
+export const analyzeDocument = (file, { useCloud = false } = {}) => {
   const formData = new FormData();
   formData.append('file', file);
+  formData.append('useCloud', useCloud ? 'true' : 'false');
 
   return apiClient.post(`${BASE_URL}/analyze`, formData, {
     config: { timeout: READ_TIMEOUT_MS },

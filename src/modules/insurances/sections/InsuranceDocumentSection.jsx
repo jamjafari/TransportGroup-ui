@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import { memo, useState } from "react";
 
 import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
@@ -8,6 +8,8 @@ import ListItemText from "@mui/material/ListItemText";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import DeleteIcon from "@mui/icons-material/Delete";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import Stack from "@mui/material/Stack";
 
 import {
   AppFormSection,
@@ -22,6 +24,7 @@ import { insuranceTypeOptions } from "../constants";
 import useAttachments from "@/hooks/useAttachments";
 import { ATTACHMENT_OWNER_TYPE } from "@/constants/attachmentTypes";
 import i18n from '@/i18n';
+import AttachmentPreviewDialog from "@/components/common/attachments/AttachmentPreviewDialog";
 
 const emptyDraft = {
   category: "",
@@ -35,6 +38,7 @@ const InsuranceDocumentsSection = ({ insuranceId }) => {
     useAttachments(ATTACHMENT_OWNER_TYPE.INSURANCE, insuranceId);
   const [draft, setDraft] = useState(emptyDraft);
   const [submitting, setSubmitting] = useState(false);
+  const [previewItem, setPreviewItem] = useState(null);
 
   if (!insuranceId) {
     return null;
@@ -118,9 +122,19 @@ const InsuranceDocumentsSection = ({ insuranceId }) => {
           <ListItem
             key={item.id}
             secondaryAction={
-              <IconButton edge="end" onClick={() => removeAttachment(item.id)}>
-                <DeleteIcon />
-              </IconButton>
+              <Stack direction="row" spacing={0.5}>
+                {/* ✅ مشاهده‌ی سند (مثلاً سندی که دستیار هوش مصنوعی ثبت کرده) */}
+                <IconButton
+                  onClick={() => setPreviewItem(item)}
+                  aria-label={i18n.t('پیش‌نمایش فایل')}
+                  title={i18n.t('پیش‌نمایش فایل')}
+                >
+                  <VisibilityIcon />
+                </IconButton>
+                <IconButton edge="end" onClick={() => removeAttachment(item.id)}>
+                  <DeleteIcon />
+                </IconButton>
+              </Stack>
             }
           >
             <ListItemText
@@ -136,6 +150,12 @@ const InsuranceDocumentsSection = ({ insuranceId }) => {
           </Typography>
         )}
       </List>
+
+      <AttachmentPreviewDialog
+        open={Boolean(previewItem)}
+        onClose={() => setPreviewItem(null)}
+        attachment={previewItem}
+      />
     </AppFormSection>
   );
 };

@@ -1,4 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { Stack } from "@mui/material";
+import { ImportExcelButton, IMPORT_ENTITY } from "@/modules/dataImport";
 
 import { useNavigate } from "react-router-dom";
 import { useTranslatedColumns } from "../../../../hooks";
@@ -99,11 +101,13 @@ const AccidentListPage = () => {
 
   return (
     <>
-      <AppButton
-        onClick={() => navigate("/accidents/create")}
-        sx={{ mb: 2 }}
-        labelKey="ثبت تصادف"
-      />
+      <Stack direction="row" spacing={1} sx={{ mb: 2 }} flexWrap="wrap" useFlexGap>
+        <AppButton
+          onClick={() => navigate("/accidents/create")}
+          labelKey="ثبت تصادف"
+        />
+        <ImportExcelButton entityType={IMPORT_ENTITY.ACCIDENT} onImported={() => getAccidents()} />
+      </Stack>
 
       <AppDataGrid
         rows={accidents}

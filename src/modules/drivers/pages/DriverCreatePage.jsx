@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useState } from "react";
+import { memo, useCallback, useState } from "react";
 
 import Box from "@mui/material/Box";
 
@@ -9,9 +9,18 @@ import { useNavigate } from "react-router-dom";
 import DriverForm from "../components/DriverForm";
 
 import useDriver from "../hooks/useDriver";
-import { AppCard } from "@/components";
+import { AppAlert, AppCard } from "@/components";
 import { useTranslation } from "react-i18next";
 import { FormSaveErrorProvider } from "@/components/common/forms/FormSaveError";
+import { ATTACHMENT_OWNER_TYPE } from "@/constants/attachmentTypes";
+import {
+  attachPendingDocument,
+  clearPendingDocument,
+  peekPendingDocument,
+} from "@/modules/documentAssistant/pendingDocument";
+
+// ✅ گواهینامه‌ی خوانده‌شده توسط «دستیار هوش مصنوعی» (اگر کاربر از آن‌جا «ایجاد راننده‌ی جدید» زده باشد):
+// فرم با مقادیر گواهینامه پر می‌شود و پس از ذخیره، خودِ سند به راننده‌ی تازه پیوست می‌شود.
 
 const DriverCreatePage = () => {
   const { t } = useTranslation();
@@ -20,12 +29,23 @@ const DriverCreatePage = () => {
   const { createDriver } = useDriver();
 
   const [submitError, setSubmitError] = useState(null);
+  const [pending] = useState(() => peekPendingDocument("drivers"));
+
   const handleSubmit = useCallback(
     async (values) => {
       try {
         setSubmitError(null);
 
         const createdId = await createDriver(values);
+
+        if (pending) {
+          try {
+            await attachPendingDocument(pending, ATTACHMENT_OWNER_TYPE.DERIVER, createdId);
+          } catch {
+            // راننده ساخته شده؛ سند را کاربر می‌تواند در صفحه‌ی ویرایش دوباره بارگذاری کند
+          }
+          clearPendingDocument();
+        }
 
         navigate(`/drivers/edit/${createdId}`);
       } catch (error) {
@@ -34,7 +54,7 @@ const DriverCreatePage = () => {
         setSubmitError(error);
       }
     },
-    [createDriver, navigate],
+    [createDriver, navigate, pending],
   );
   return (
     <Box sx={{ maxWidth: 900, mx: "auto", py: 3 }}>
@@ -42,9 +62,21 @@ const DriverCreatePage = () => {
         {t("افزودن راننده")}
       </Typography>
 
+      {pending && (
+        <AppAlert severity="info" sx={{ mb: 3 }}>
+          {t(
+            "اطلاعات از روی گواهینامه «{{file}}» پر شده است. نام و نام خانوادگی را بررسی و موارد خالی را کامل کنید؛ پس از ذخیره، سند در «مدارک راننده» ثبت می‌شود.",
+            { file: pending.file?.name },
+          )}
+        </AppAlert>
+      )}
+
       <AppCard sx={{ p: 4 }}>
         <FormSaveErrorProvider error={submitError}>
-          <DriverForm onSubmit={handleSubmit} />
+          <DriverForm
+            {...(pending ? { initialValues: pending.prefill } : {})}
+            onSubmit={handleSubmit}
+          />
         </FormSaveErrorProvider>
       </AppCard>
     </Box>

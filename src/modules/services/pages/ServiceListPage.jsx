@@ -1,12 +1,14 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { Stack } from "@mui/material";
+import { ImportExcelButton, IMPORT_ENTITY } from "@/modules/dataImport";
 
 import { useNavigate } from "react-router-dom";
 
 import { AppDataGrid } from "@/components";
-import { AppButton, ConfirmDialog, StatusChip } from "@/components";
+import { AppButton, ConfirmDialog } from "@/components";
 
 import useService from "../hooks/useService";
-import { gregorianYearToJalali, formatJalaliDate } from "@/utils";
+import { formatJalaliDate } from "@/utils";
 import { useTranslatedColumns } from "@/hooks";
 import { useTranslation } from "react-i18next";
 const ServiceListPage = () => {
@@ -45,6 +47,11 @@ const ServiceListPage = () => {
         field: "servicType",
         headerName: "نوع سرویس",
         width: 130,
+      },
+      {
+        field: "invoiceNumber",
+        headerName: "شماره فاکتور",
+        width: 120,
       },
       {
         field: "odometerKM",
@@ -95,11 +102,13 @@ const ServiceListPage = () => {
 
   return (
     <>
-      <AppButton
-        onClick={() => navigate("/services/create")}
-        sx={{ mb: 2 }}
-        labelKey="سرویس جدید"
-      />
+      <Stack direction="row" spacing={1} sx={{ mb: 2 }} flexWrap="wrap" useFlexGap>
+        <AppButton
+          onClick={() => navigate("/services/create")}
+          labelKey="سرویس جدید"
+        />
+        <ImportExcelButton entityType={IMPORT_ENTITY.VEHICLE_SERVICE} onImported={() => getServices()} />
+      </Stack>
 
       <AppDataGrid
         rows={services}

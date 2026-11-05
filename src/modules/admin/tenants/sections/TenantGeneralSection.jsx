@@ -146,6 +146,15 @@ const TenantGeneralSection = ({
             helperText="تصویر سندهایی که دستیار به‌تنهایی مطمئن نیست برای خواندن دقیق‌تر به سرویس ابری فرستاده می‌شود"
           />
         </Grid>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <AppSwitch
+            label="هوش مصنوعی ابری برای ورود اکسل فعال است"
+            name="excelCloudAiEnabled"
+            checked={!!values.excelCloudAiEnabled}
+            onChange={(e) => setFieldValue('excelCloudAiEnabled', e.target.checked)}
+            helperText="فقط عنوان ستون‌ها و چند مقدار نمونه (نه کل فایل) برای پیشنهاد نگاشت به سرویس ابری فرستاده می‌شود؛ خاموش = فقط تطبیق محلی"
+          />
+        </Grid>
       </Grid>
     </AppFormSection>
   );

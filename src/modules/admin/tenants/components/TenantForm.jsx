@@ -26,6 +26,7 @@ const defaultValues = {
   isActive: true,
   vehicleRequestsEnabled: false,
   documentCloudReadingEnabled: false,
+  excelCloudAiEnabled: false,
 };
 
 const TenantForm = ({
