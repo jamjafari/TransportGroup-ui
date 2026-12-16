@@ -10,6 +10,7 @@ import { useTranslatedColumns } from "../../../hooks";
 import useFuelCard from "../hooks/useFuelCard";
 import { gregorianYearToJalali, formatJalaliDate } from "@/utils";
 import { useTranslation } from "react-i18next";
+import { plateColumn } from "@/components/common/plate";
 const FuelCardListPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -37,11 +38,7 @@ const FuelCardListPage = () => {
         headerName: "شماره کارت سوخت",
         width: 130,
       },
-      {
-        field: "plateNumber",
-        headerName: "پلاک خودرو",
-        width: 130,
-      },
+      plateColumn({ field: "plateNumber", headerName: "پلاک خودرو", width: 160 }),
 
       {
         field: "expireDate",

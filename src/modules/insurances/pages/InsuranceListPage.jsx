@@ -14,6 +14,7 @@ import { useTranslatedColumns } from "../../../hooks";
 //import { insuranceStatusChipKey } from '../constants';
 import { gregorianYearToJalali, formatJalaliDate } from "@/utils";
 import { useTranslation } from "react-i18next";
+import { plateColumn } from "@/components/common/plate";
 const InsuranceListPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -47,11 +48,7 @@ const InsuranceListPage = () => {
 
   const baseColumns = useMemo(
     () => [
-      {
-        field: "plateNumber",
-        headerName: "پلاک خودرو",
-        width: 130,
-      },
+      plateColumn({ field: "plateNumber", headerName: "پلاک خودرو", width: 160 }),
       {
         field: "insuranceType",
         headerName: "نوع بیمه",

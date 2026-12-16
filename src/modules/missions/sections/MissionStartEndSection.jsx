@@ -1,6 +1,9 @@
 import React, { memo, useMemo } from 'react';
 
 import Grid from '@mui/material/Grid';
+import { Alert, Button } from '@mui/material';
+
+import { datesSwapped } from '../utils/missionChecks';
 
 import {
   AppFormSection,
@@ -11,7 +14,7 @@ import {
 } from '@/components';
 
 // ⚠️ فعلاً placeholder — باید با missionStatusOptions واقعی (بر اساس enum MissionStatus) جایگزین بشه
-import { missionStatusOptions } from '../constants';
+import { missionStatusOptions, isRoundTrip } from '../constants';
 import i18n from '@/i18n';
 import { formatNumber } from '@/utils';
 
@@ -31,6 +34,24 @@ const MissionStartEndSection = ({
     ? i18n.t('کارکرد فعلی ثبت‌شده: {{km}} کیلومتر', { km: formatNumber(selectedVehicle.currentKM) })
     : i18n.t('ابتدا خودرو را از بخش اطلاعات پایه انتخاب کنید');
 
+  const swapped = datesSwapped(values.startDate, values.endDate);
+  const swapDates = () => {
+    const { startDate, endDate } = values;
+    setFieldValue('startDate', endDate);
+    setFieldValue('endDate', startDate);
+  };
+
+  // ✅ در رفت و برگشت، «پایان» یعنی بازگشت به مبدأ و مسافت یعنی کل رفت و برگشت
+  const roundTrip = isRoundTrip(values.tripType);
+  const odometerDiff =
+    values.startOdometerKm !== null && values.startOdometerKm !== '' && values.endOdometerKm !== null && values.endOdometerKm !== ''
+      ? Number(values.endOdometerKm) - Number(values.startOdometerKm)
+      : null;
+  const distanceHint =
+    !errors?.distanceKm && (values.distanceKm === null || values.distanceKm === '') && odometerDiff !== null && odometerDiff >= 0
+      ? i18n.t('بر اساس کیلومتر شروع و پایان: {{km}} کیلومتر', { km: formatNumber(odometerDiff) })
+      : errors?.distanceKm;
+
   return (
     <AppFormSection title="اطلاعات شروع و پایان">
       <Grid container spacing={2}>
@@ -48,7 +69,7 @@ const MissionStartEndSection = ({
 
         <Grid size={{ xs: 12, md: 6 }}>
           <AppJalaliDatePicker
-            label="تاریخ پایان ماموریت"
+            label={roundTrip ? "تاریخ بازگشت به مبدأ" : "تاریخ پایان ماموریت"}
             name="endDate"
             value={values.endDate}
             onChange={(value) => setFieldValue('endDate', value)}
@@ -56,6 +77,22 @@ const MissionStartEndSection = ({
             helperText={errors?.endDate}
           />
         </Grid>
+
+        {/* ✅ تاریخ رفت و بازگشت جابه‌جا وارد شده ⇐ هشدار فوری با دکمه‌ی جابه‌جایی (بدون صبر تا ذخیره) */}
+        {swapped && (
+          <Grid size={12}>
+            <Alert
+              severity="error"
+              action={
+                <Button color="inherit" size="small" onClick={swapDates} sx={{ fontWeight: 700 }}>
+                  {i18n.t('جابه‌جا کردن تاریخ‌ها')}
+                </Button>
+              }
+            >
+              {i18n.t('تاریخ بازگشت قبل از تاریخ رفت است؛ احتمالاً جابه‌جا وارد شده‌اند')}
+            </Alert>
+          </Grid>
+        )}
 
         <Grid size={{ xs: 12, md: 6 }}>
           <AppTimePicker
@@ -72,7 +109,7 @@ const MissionStartEndSection = ({
         <Grid size={{ xs: 12, md: 6 }}>
           <AppTimePicker
             fullWidth
-            label="زمان پایان مأموریت"
+            label={roundTrip ? "زمان بازگشت به مبدأ" : "زمان پایان مأموریت"}
             name="endTime"
             value={values.endTime ?? ''}
             onChange={(event) => setFieldValue('endTime', event.target.value)}
@@ -98,7 +135,7 @@ const MissionStartEndSection = ({
           <AppTextField
             fullWidth
             type="number"
-            label="کیلومتر خودرو در پایان"
+            label={roundTrip ? "کیلومتر خودرو در بازگشت به مبدأ" : "کیلومتر خودرو در پایان"}
             name="endOdometerKm"
             value={values.endOdometerKm}
             onChange={onChange}
@@ -111,12 +148,12 @@ const MissionStartEndSection = ({
           <AppTextField
             fullWidth
             type="number"
-            label="مسافت مبدا و مقصد (کیلومتر)"
+            label={roundTrip ? "مسافت کل رفت و برگشت (کیلومتر)" : "مسافت مبدا و مقصد (کیلومتر)"}
             name="distanceKm"
             value={values.distanceKm}
             onChange={onChange}
             error={!!errors?.distanceKm}
-            helperText={errors?.distanceKm}
+            helperText={distanceHint}
           />
         </Grid>
 

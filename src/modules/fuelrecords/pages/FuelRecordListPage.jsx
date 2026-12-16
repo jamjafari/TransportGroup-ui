@@ -2,21 +2,36 @@ import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Stack } from "@mui/material";
 import { ImportExcelButton, IMPORT_ENTITY } from "@/modules/dataImport";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import PushToggle from "@/modules/messaging/components/PushToggle";
 
 import { AppDataGrid } from "@/components";
 import { AppButton, ConfirmDialog, StatusChip } from "@/components";
 import { useTranslatedColumns } from "../../../hooks";
 import useFuelRecord from "../hooks/useFuelRecord";
 import { fuelTypeOptions, fuelTankStatusChipKey } from "../constants";
-import { gregorianYearToJalali, formatJalaliDate } from "@/utils";
+import { gregorianYearToJalali, formatJalaliDate, formatScaled, moneyUnit } from "@/utils";
 import { useTranslation } from "react-i18next";
+import { plateColumn } from "@/components/common/plate";
+import FuelGapOfficePanel from "../components/FuelGapOfficePanel";
+import { useAuth } from "@/hooks";
+import DriverEntryReviewBar from "@/components/common/review/DriverEntryReviewBar";
+import useDriverEntryReview from "@/components/common/review/useDriverEntryReview";
+
+const reviewUrl = (id) => `/fuelRecord/${id}/review-complete`;
+
 const FuelRecordListPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { can } = useAuth();
 
   const { fuelRecords, loading, getFuelRecords, deleteFuelRecord } =
     useFuelRecord();
+  // ✅ سوخت‌گیری‌های ثبت‌شده توسط راننده: برجسته تا اپراتور «تکمیل شد» بزند
+  const [searchParams] = useSearchParams();
+  const review = useDriverEntryReview(fuelRecords, reviewUrl, getFuelRecords, searchParams.get("review") === "1");
+  const { complete, busyId } = review;
+  const canReview = can("FuelRecord.Edit");
 
   const [deleteTarget, setDeleteTarget] = useState(null);
 
@@ -34,11 +49,7 @@ const FuelRecordListPage = () => {
 
   const baseColumns = useMemo(
     () => [
-      {
-        field: "plateNumber",
-        headerName: "پلاک خودرو",
-        width: 130,
-      },
+      plateColumn({ field: "plateNumber", headerName: "پلاک خودرو", width: 160 }),
       {
         field: "driverName",
         headerName: "نام راننده",
@@ -73,8 +84,10 @@ const FuelRecordListPage = () => {
       },
       {
         field: "totalPrice",
-        headerName: "کل هزینه پرداختی",
+        // ✅ مبلغ با ضریب (مثلاً میلیون تومان)؛ عنوان همین‌جا ترجمه می‌شود چون واحد متغیر است
+        headerName: t("کل هزینه پرداختی ({{unit}})", { unit: moneyUnit() }),
         width: 130,
+        renderCell: ({ value }) => formatScaled(value),
       },
       {
         field: "fuelCardNumber",
@@ -114,9 +127,21 @@ const FuelRecordListPage = () => {
       {
         field: "actions",
         headerName: "عملیات",
-        width: 140,
+        width: 230,
         renderCell: ({ row }) => (
           <>
+            {row.needsReview && canReview && (
+              <AppButton
+                size="small"
+                color="warning"
+                loading={busyId === row.id}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  complete(row.id);
+                }}
+                labelKey="تکمیل شد"
+              />
+            )}
             <AppButton
               size="small"
               onClick={(event) => {
@@ -139,7 +164,7 @@ const FuelRecordListPage = () => {
         ),
       },
     ],
-    [navigate],
+    [navigate, canReview, busyId, complete, t],
   );
   const columns = useTranslatedColumns(baseColumns);
 
@@ -151,10 +176,24 @@ const FuelRecordListPage = () => {
           labelKey="سوختگیری جدید"
         />
         <ImportExcelButton entityType={IMPORT_ENTITY.FUEL_RECORD} onImported={() => getFuelRecords()} />
+        {/* ✅ اعلان ثبت‌های تازه‌ی راننده برای اپراتور (روی همین مرورگر/گوشی) */}
+        {canReview && (
+          <PushToggle app="office" quiet onLabel="اعلان ثبت‌های راننده روشن است" offLabel="اعلان ثبت‌های راننده" />
+        )}
       </Stack>
 
+      <FuelGapOfficePanel />
+
+      <DriverEntryReviewBar
+        count={review.pendingCount}
+        filtering={review.filtering}
+        onToggle={review.toggleReviewOnly}
+        error={review.error}
+      />
+
       <AppDataGrid
-        rows={fuelRecords}
+        rows={review.visibleRows}
+        getRowHighlight={review.getRowHighlight}
         columns={columns}
         loading={loading}
         toolbar

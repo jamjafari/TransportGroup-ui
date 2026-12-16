@@ -12,6 +12,7 @@ import * as vehicleApi from "@/modules/fleet/vehicles/api/vehicleApi";
 import * as driverApi from "@/modules/drivers/api/driverApi"; // مسیر را با اسم واقعی هماهنگ کن
 
 import accidentSchema from "../schemas/accidentSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   vehicleId: null,
@@ -74,6 +75,7 @@ const AccidentForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="accidents" setFieldValue={setFieldValue} />
           <AccidentGeneralSection
             values={values}
             errors={errors}

@@ -8,14 +8,18 @@ import { Outlet } from 'react-router-dom';
 import AppSidebar from '@/components/common/navigation/AppSidebar/AppSidebar';
 import AppHeader from '../components/layout/AppHeader';
 
-import { menuItems } from '@/config/menuItems';
+import { menuItems, ownerMenuItems, partnerMenuItems } from '@/config/menuItems';
+import { isPartnerOnly, isPlatformUser } from '@/utils/authRedirect';
 import { filterMenuByPermission } from '@/utils/filterMenuByPermission';
 
 import { useAuth } from '@/hooks';
 import VehicleRequestFab from '@/modules/vehicleRequests/components/VehicleRequestFab';
 import DocumentAssistantFab from '@/modules/documentAssistant/components/DocumentAssistantFab';
+import { VoiceHelpFab } from '@/modules/help';
 import useTenantContext from '@/context/tenant/useTenantContext';
 import BatoroLogo from '@/components/layout/BatoroLogo';
+import TrialBanner from '@/components/layout/TrialBanner';
+import { COMMERCIAL_ENABLED } from '@/config/features';
 import SidebarRoad from '@/components/layout/SidebarRoad';
 
 const expandedWidth = 260;
@@ -48,7 +52,10 @@ function MainLayout() {
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const { can } = useAuth();
+  const { can, user } = useAuth();
+  const partnerOnly = isPartnerOnly(user);
+  // ✅ مالک و مدیر فروش: منوی پلتفرم (مشتریان، فروش، بازاریابان)، نه منوی ناوگان یک سازمان
+  const platformUser = isPlatformUser(user);
   const { tenant } = useTenantContext();
 
   const drawerWidth = collapsed ? collapsedWidth : expandedWidth;
@@ -65,13 +72,18 @@ function MainLayout() {
 
   // قابلیت‌هایی که سوپرادمین برای هر سازمان جدا روشن/خاموش می‌کند (آیتم‌های منو با `feature`)
   const vehicleRequestsEnabled = !!tenant?.vehicleRequestsEnabled;
+  const aiAnalyticsEnabled = !!tenant?.aiAnalyticsEnabled;
+  const waybillsEnabled = !!tenant?.waybillsEnabled;
 
   const visibleMenuItems = useMemo(
     () =>
-      filterMenuByPermission(menuItems, can, (feature) =>
-        feature === 'vehicleRequests' ? vehicleRequestsEnabled : true,
-      ),
-    [can, vehicleRequestsEnabled],
+      filterMenuByPermission(partnerOnly ? partnerMenuItems : platformUser ? ownerMenuItems : menuItems, can, (feature) => {
+        if (feature === 'vehicleRequests') return vehicleRequestsEnabled;
+        if (feature === 'aiAnalytics') return aiAnalyticsEnabled;
+        if (feature === 'waybills') return waybillsEnabled;
+        return true;
+      }),
+    [can, partnerOnly, platformUser, vehicleRequestsEnabled, aiAnalyticsEnabled, waybillsEnabled],
   );
 
   return (
@@ -92,6 +104,10 @@ function MainLayout() {
               width: expandedWidth,
               boxSizing: 'border-box',
               bgcolor: 'sidebar.main',
+              // ✅ فقط فهرست منو اسکرول می‌خورد؛ لوگو بالای آن ثابت می‌ماند (بدون اسکرول بیرونی)
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
             },
           }}
         >
@@ -104,7 +120,9 @@ function MainLayout() {
           >
             <SidebarRoad />
             <BatoroLogo />
-            <AppSidebar items={visibleMenuItems} collapsed={false} />
+            <Box sx={{ flex: 1, minHeight: 0 }}>
+              <AppSidebar items={visibleMenuItems} collapsed={false} />
+            </Box>
           </Box>
         </Drawer>
       ) : (
@@ -117,7 +135,9 @@ function MainLayout() {
 
             '& .MuiDrawer-paper': {
               width: drawerWidth,
-              overflowX: 'hidden',
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
               transition: 'width .3s ease',
               boxSizing: 'border-box',
               bgcolor: 'sidebar.main',
@@ -132,7 +152,9 @@ function MainLayout() {
           {/* ✅ لوگوی باتورو در جایگاه بالای سایدبار (قبلاً یک Toolbar خالی هم‌ارتفاع نوار بالا) */}
           <BatoroLogo collapsed={collapsed} />
 
-          <AppSidebar items={visibleMenuItems} collapsed={collapsed} />
+          <Box sx={{ flex: 1, minHeight: 0 }}>
+            <AppSidebar items={visibleMenuItems} collapsed={collapsed} />
+          </Box>
         </Drawer>
       )}
 
@@ -149,6 +171,8 @@ function MainLayout() {
       >
         <Toolbar />
 
+        {COMMERCIAL_ENABLED && <TrialBanner />}
+
         <Outlet />
       </Box>
 
@@ -160,6 +184,7 @@ function MainLayout() {
         alignItems="center"
         sx={{ position: 'fixed', bottom: 24, right: 24, zIndex: (theme) => theme.zIndex.speedDial }}
       >
+        <VoiceHelpFab />
         <DocumentAssistantFab />
         <VehicleRequestFab />
       </Stack>

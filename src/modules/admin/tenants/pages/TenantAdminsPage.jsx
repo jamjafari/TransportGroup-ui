@@ -8,6 +8,7 @@ import {
 } from "@/components";
 
 import useTenant from "../hooks/useTenant";
+import ResetPasswordDialog from "@/modules/admin/users/components/ResetPasswordDialog";
 
 import { useTranslatedColumns } from "@/hooks";
 import { useTranslation } from "react-i18next";
@@ -18,6 +19,7 @@ const TenantAdminsPage = () => {
     useTenant();
 
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [resetTarget, setResetTarget] = useState(null);
 
   useEffect(() => {
     getTenantAdmins();
@@ -62,7 +64,7 @@ const TenantAdminsPage = () => {
       {
         field: "actions",
         headerName: "عملیات",
-        width: 220,
+        width: 340,
         renderCell: ({ row }) => (
           <>
             <AppButton
@@ -74,6 +76,16 @@ const TenantAdminsPage = () => {
             >
               {i18n.t(row.isActive ? "غیرفعال کردن" : "فعال کردن")}
             </AppButton>
+
+            <AppButton
+              size="small"
+              color="warning"
+              onClick={(e) => {
+                e.stopPropagation();
+                setResetTarget(row);
+              }}
+              labelKey="ریست رمز"
+            />
 
             <AppButton
               size="small"
@@ -103,6 +115,12 @@ const TenantAdminsPage = () => {
         toolbar
         pagination
         emptyTitle="هیچ ادمینی برای سازمان‌ها ساخته نشده است"
+      />
+
+      <ResetPasswordDialog
+        open={!!resetTarget}
+        user={{ id: resetTarget?.id, userName: resetTarget?.userName }}
+        onClose={() => setResetTarget(null)}
       />
 
       <ConfirmDialog

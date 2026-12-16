@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { AppDataGrid, StatusChip } from '@/components';
 
 import useDateRangeFuelCostReport from './hooks/useDateRangeFuelCostReport';
-import { formatJalaliDate } from '@/utils';
+import { formatJalaliDate, formatScaled, moneyUnit } from '@/utils';
 
 import { useTranslatedColumns } from "@/hooks";
 
 // بیرون از کامپوننت: هویت آرایه ثابت می‌ماند تا memo در useTranslatedColumns کار کند
+// ✅ ستون‌های money: عنوان با واحد مبالغ (مثلاً «مبلغ (میلیون تومان)») و عدد با ضریب
 const BASE_COLUMNS = [
     {
       field: 'fuelDate',
@@ -32,7 +34,8 @@ const BASE_COLUMNS = [
     },
     {
       field: 'totalCost',
-      headerName: 'مبلغ',
+      headerName: 'مبلغ ({{unit}})',
+      money: true,
       flex: 1,
     },
     {
@@ -49,9 +52,19 @@ const BASE_COLUMNS = [
 
 const DateRangeFuelCostTable = () => {
   const { data, loading } = useDateRangeFuelCostReport();
+  const { t } = useTranslation();
+  const baseColumns = useMemo(
+    () =>
+      BASE_COLUMNS.map(({ money, ...column }) =>
+        money
+          ? { ...column, headerName: t(column.headerName, { unit: moneyUnit() }), renderCell: ({ value }) => formatScaled(value) }
+          : column,
+      ),
+    [t],
+  );
 
   // ✅ عنوان ستون‌ها ترجمه می‌شود (متن فارسی خودش کلید ترجمه است)
-  const columns = useTranslatedColumns(BASE_COLUMNS);
+  const columns = useTranslatedColumns(baseColumns);
 
   return (
     <AppDataGrid

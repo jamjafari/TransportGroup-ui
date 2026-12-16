@@ -49,6 +49,7 @@ export const AppDataGridPropTypes = {
   onRowClick: PropTypes.func,
 
   onRowDoubleClick: PropTypes.func,
+  getRowHighlight: PropTypes.func,
 
   /*
     ---------------------------------
@@ -93,6 +94,8 @@ export const AppDataGridPropTypes = {
   bordered: PropTypes.bool,
 
   stickyHeader: PropTypes.bool,
+  headerLines: PropTypes.number,
+  headerFontSize: PropTypes.number,
 
   hover: PropTypes.bool,
 
@@ -131,6 +134,7 @@ export const AppDataGridDefaultProps = {
   bordered: false,
 
   stickyHeader: false,
+  headerLines: 3,
 
   hover: true,
 

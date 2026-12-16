@@ -72,6 +72,27 @@ These come from `utils/statusLabels.js` and appear in every status chip.
 | باک پر / باک پر نیست | Tank Full / Tank Not Full |
 | مشروط | Conditional |
 
+## Sales, subscriptions & billing
+
+| Persian | English used | Note |
+|---|---|---|
+| فروش و اشتراک | Sales & Subscriptions | Platform-level menu (super admin, sales manager) |
+| بازاریاب / همکار فروش | Sales partner | **(?)** "Affiliate" or "Reseller" are narrower terms |
+| مدیر فروش | Sales manager | |
+| سرنخ | Lead | |
+| انتساب | Attribution | Which partner gets credit for a company |
+| پورسانت | Commission | |
+| تسویه | Payout | Paying a partner's commission |
+| اشتراک | Subscription | |
+| صورت‌حساب | Billing | |
+| فاکتور | Invoice | |
+| افزونه | Add-on | |
+| اعتبار هوش مصنوعی | AI credit | |
+| مالیات بر ارزش افزوده | VAT | |
+| هزینه‌ی راه‌اندازی اولیه | Onboarding fee | |
+| تاریخچه‌ی تغییرات | Change History | The audit log |
+| تومان | Toman | Currency unit shown in the UI |
+
 ## How the catalogue works
 
 `en.json` maps **Persian text → English text**. The Persian string in the source code *is*

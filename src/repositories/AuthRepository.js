@@ -11,6 +11,16 @@ class AuthRepository extends BaseRepository {
     return response.data;
   }
 
+  async captcha() {
+    const response = await this.service.captcha();
+    return response.data;
+  }
+
+  async captchaRequired() {
+    const response = await this.service.captchaRequired();
+    return response.data?.captchaRequired === true;
+  }
+
   async logout() {
     return await this.service.logout();
   }

@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { useVehicleContext } from '../context';
 import * as vehicleApi from '../api/vehicleApi';
 import toApiError from '@/services/apiError';
+import { refreshPlateColors } from '@/components/common/plate/plateColorStore';
 
 const useVehicle = () => {
   const {
@@ -55,7 +56,9 @@ const useVehicle = () => {
       try {
         setLoading(true);
         const response = await vehicleApi.createVehicle(vehicle);
-        return unwrap(response);
+        const data = unwrap(response);
+        refreshPlateColors(); // رنگ پلاک تازه در همه‌ی جدول‌ها
+        return data;
       } finally {
         setLoading(false);
       }
@@ -68,7 +71,9 @@ const useVehicle = () => {
       try {
         setLoading(true);
         const response = await vehicleApi.updateVehicle(id, vehicle);
-        return unwrap(response);
+        const data = unwrap(response);
+        refreshPlateColors();
+        return data;
       } finally {
         setLoading(false);
       }

@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { LargerTextScope } from '@/components/common/utility';
 import { useTranslation } from 'react-i18next';
 
 import { Alert, Box, Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material';
@@ -90,48 +91,50 @@ const ImportHistoryPage = () => {
   const columns = useTranslatedColumns(baseColumns);
 
   return (
-    <Box sx={{ py: 1 }}>
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
-        alignItems={{ xs: 'stretch', sm: 'center' }}
-        justifyContent="space-between"
-        sx={{ mb: 2 }}
-      >
-        <Typography variant="h5" fontWeight={700}>
-          {t('سابقه ورود اطلاعات')}
-        </Typography>
-        <TextField
-          select
-          size="small"
-          label={t('نوع اطلاعات')}
-          value={entityType}
-          onChange={(event) => changeEntityType(event.target.value)}
-          sx={{ minWidth: 200 }}
+    <LargerTextScope>
+      <Box sx={{ py: 1 }}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={2}
+          alignItems={{ xs: 'stretch', sm: 'center' }}
+          justifyContent="space-between"
+          sx={{ mb: 2 }}
         >
-          <MenuItem value="">{t('همه')}</MenuItem>
-          {Object.entries(IMPORT_TYPES).map(([value, type]) => (
-            <MenuItem key={value} value={value}>
-              {t(type.title)}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Stack>
+          <Typography variant="h5" fontWeight={700}>
+            {t('سابقه ورود اطلاعات')}
+          </Typography>
+          <TextField
+            select
+            size="small"
+            label={t('نوع اطلاعات')}
+            value={entityType}
+            onChange={(event) => changeEntityType(event.target.value)}
+            sx={{ minWidth: 200 }}
+          >
+            <MenuItem value="">{t('همه')}</MenuItem>
+            {Object.entries(IMPORT_TYPES).map(([value, type]) => (
+              <MenuItem key={value} value={value}>
+                {t(type.title)}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Stack>
 
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
-      )}
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
 
-      <AppDataGrid
-        rows={rows}
-        columns={columns}
-        loading={loading}
-        pagination
-        emptyTitle="هنوز اطلاعاتی از اکسل وارد نشده است"
-      />
-    </Box>
+        <AppDataGrid
+          rows={rows}
+          columns={columns}
+          loading={loading}
+          pagination
+          emptyTitle="هنوز اطلاعاتی از اکسل وارد نشده است"
+        />
+      </Box>
+    </LargerTextScope>
   );
 };
 

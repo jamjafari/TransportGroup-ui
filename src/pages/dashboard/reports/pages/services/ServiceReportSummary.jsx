@@ -2,7 +2,7 @@ import React, { memo } from "react";
 
 import { DashboardGrid, DashboardColumn, KpiCard } from "@/components";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from '@/utils';
+import { formatMoney, formatNumber } from '@/utils';
 
 const ServiceReportSummary = ({ summary = {} }) => {
   const { t } = useTranslation();
@@ -20,7 +20,7 @@ const ServiceReportSummary = ({ summary = {} }) => {
     {
       title: "کل هزینه سرویس‌ها",
 
-      value: formatNumber(summary.totalServiceCost ?? 0),
+      value: formatMoney(summary.totalServiceCost ?? 0),
 
       color: "warning",
 

@@ -1,46 +1,22 @@
 import React, { memo } from 'react';
 
-import { DashboardSection } from '@/components';
-import { DashboardGrid } from '@/components';
-import { DashboardColumn } from '@/components';
-
 import { FuelConsumptionChart } from '@/components';
 import { MonthlyDistanceChart } from '@/components';
-import { VehicleUsageChart } from '@/components';
 import { MissionChart } from '@/components';
-import { DriverPerformanceChart } from '@/components';
 import { ExpenseChart } from '@/components/dashboard/widgets/chart/ExpenseChart';
+import TrafficFineChart from '@/components/dashboard/widgets/chart/TrafficFineChart/TrafficFineChart';
 
-const DashboardCharts = () => {
-  return (
-    <DashboardSection title="آنالیز ها">
-      <DashboardGrid>
-        <DashboardColumn md={6}>
-          <FuelConsumptionChart />
-        </DashboardColumn>
+import DashboardTabsCard from '../DashboardTabsCard/DashboardTabsCard';
 
-        <DashboardColumn md={6}>
-          <ExpenseChart />
-        </DashboardColumn>
+// ✅ همه‌ی نمودارهای داشبورد در یک کارت تب‌دار
+const CHART_TABS = [
+  { value: 'fuel', label: 'مصرف سوخت', render: () => <FuelConsumptionChart /> },
+  { value: 'expenses', label: 'هزینه‌های ماهیانه', render: () => <ExpenseChart /> },
+  { value: 'distance', label: 'مسافت طی شده', render: () => <MonthlyDistanceChart /> },
+  { value: 'missions', label: 'ماموریت ها', render: () => <MissionChart /> },
+  { value: 'fines', label: 'جرایم رانندگی', render: () => <TrafficFineChart /> },
+];
 
-        <DashboardColumn md={6}>
-          <MonthlyDistanceChart />
-        </DashboardColumn>
-
-        {/* <DashboardColumn md={6}>
-          <VehicleUsageChart />
-        </DashboardColumn> */}
-
-        <DashboardColumn md={6}>
-          <MissionChart />
-        </DashboardColumn>
-
-        {/* <DashboardColumn md={6}>
-          <DriverPerformanceChart />
-        </DashboardColumn> */}
-      </DashboardGrid>
-    </DashboardSection>
-  );
-};
+const DashboardCharts = () => <DashboardTabsCard title="نمودارها" tabs={CHART_TABS} />;
 
 export default memo(DashboardCharts);

@@ -1,0 +1,10 @@
+export { default as HomePage } from './pages/HomePage';
+export { default as FeaturesPage } from './pages/FeaturesPage';
+export { default as PricingPage } from './pages/PricingPage';
+export { default as PartnersPage } from './pages/PartnersPage';
+export { default as PartnerApplyPage } from './pages/PartnerApplyPage';
+export { default as PartnerStatusPage } from './pages/PartnerStatusPage';
+export { default as PartnerGuidePage } from './pages/PartnerGuidePage';
+export { default as ContactPage } from './pages/ContactPage';
+export { default as LegalPage } from './pages/LegalPage';
+export { MARKETING_ENABLED } from './config/marketingConfig';

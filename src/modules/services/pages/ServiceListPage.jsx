@@ -11,6 +11,7 @@ import useService from "../hooks/useService";
 import { formatJalaliDate } from "@/utils";
 import { useTranslatedColumns } from "@/hooks";
 import { useTranslation } from "react-i18next";
+import { plateColumn } from "@/components/common/plate";
 const ServiceListPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -33,11 +34,7 @@ const ServiceListPage = () => {
 
   const baseColumns = useMemo(
     () => [
-      {
-        field: "plateNumber",
-        headerName: "پلاک خودرو",
-        width: 120,
-      },
+      plateColumn({ field: "plateNumber", headerName: "پلاک خودرو", width: 160 }),
       {
         field: "vendorName",
         headerName: "نام تامین کننده",

@@ -6,6 +6,9 @@ import { getStatusLabel } from "@/utils/statusLabels"; // ✅ اضافه شد
 import useMissionReport from "./hooks/useMissionReport";
 import { formatJalaliDate } from "@/utils";
 import { useTranslatedColumns } from "../../../../../hooks";
+import { plateColumn } from "@/components/common/plate";
+import { tripTypeLabel, formatMissionRoute } from "@/modules/missions/constants";
+import i18n from "@/i18n";
 const MissionReportTable = () => {
   const { data, loading } = useMissionReport();
 
@@ -16,7 +19,7 @@ const MissionReportTable = () => {
       flex: 1,
     },
     {
-      field: "vehicleName",
+      ...plateColumn({ field: "vehicleName" }),
       headerName: "خودرو",
       flex: 1,
     },
@@ -26,14 +29,19 @@ const MissionReportTable = () => {
       flex: 1,
     },
     {
-      field: "origin",
-      headerName: "مبدا",
-      flex: 1,
+      field: "route",
+      headerName: "مسیر",
+      minWidth: 240,
+      flex: 1.5,
+      renderCell: ({ row }) => formatMissionRoute(row.origin, row.destination, row.tripType),
+      valueFormatter: (_value, row) => formatMissionRoute(row.origin, row.destination, row.tripType),
     },
     {
-      field: "destination",
-      headerName: "مقصد",
-      flex: 1,
+      field: "tripType",
+      headerName: "نوع",
+      flex: 0.8,
+      renderCell: ({ value }) => i18n.t(tripTypeLabel(value)),
+      valueFormatter: (value) => tripTypeLabel(value),
     },
     {
       field: "missionDate",

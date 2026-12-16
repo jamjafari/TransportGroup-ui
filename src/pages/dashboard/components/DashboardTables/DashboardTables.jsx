@@ -1,9 +1,5 @@
 import React, { memo } from "react";
 
-import { DashboardSection } from "@/components";
-import { DashboardGrid } from "@/components";
-import { DashboardColumn } from "@/components";
-
 import { LatestActivitiesTable } from "@/components";
 import { VehicleTable } from "@/components";
 import { DriverTable } from "@/components";
@@ -12,58 +8,23 @@ import { ExpenseTable } from "@/components";
 import { MissionTable } from "@/components";
 import { InsuranceTable } from "@/components";
 import { ServiceReminderTable } from "@/components";
-import { Grid } from "@mui/material";
+import TrafficFineTable from "@/components/dashboard/table/TrafficFineTable/TrafficFineTable";
 
-const DashboardTables = () => {
-  return (
-    <>
-      <DashboardSection title="آخرین فعالیت ها و هزینه ها">
-        <DashboardGrid>
-          <DashboardColumn xl={6}>
-            <LatestActivitiesTable />
-          </DashboardColumn>
-          <DashboardColumn xl={6}>
-            <ExpenseTable />
-          </DashboardColumn>
-        </DashboardGrid>
-      </DashboardSection>
+import DashboardTabsCard from "../DashboardTabsCard/DashboardTabsCard";
 
-      <DashboardSection title="اطلاعات ناوگان">
-        <DashboardGrid>
-          <DashboardColumn xl={6}>
-            <VehicleTable />
-          </DashboardColumn>
+// ✅ همه‌ی جداول داشبورد در یک کارت تب‌دار
+const TABLE_TABS = [
+  { value: "vehicles", label: "وضعیت خودروها", render: () => <VehicleTable /> },
+  { value: "drivers", label: "وضعیت رانندگان", render: () => <DriverTable /> },
+  { value: "missions", label: "آخرین ماموریت ها", render: () => <MissionTable /> },
+  { value: "activities", label: "آخرین فعالیت‌ها", render: () => <LatestActivitiesTable /> },
+  { value: "expenses", label: "آخرین هزینه ها", render: () => <ExpenseTable /> },
+  { value: "fuel", label: "آخرین سوخت گیری", render: () => <FuelRecordTable /> },
+  { value: "compliance", label: "یادآوری بیمه، معاینه فنی و گواهینامه", render: () => <InsuranceTable /> },
+  { value: "services", label: "سرویس های دوره ای", render: () => <ServiceReminderTable /> },
+  { value: "fines", label: "جرایم پرداخت‌نشده", render: () => <TrafficFineTable /> },
+];
 
-          <DashboardColumn xl={6}>
-            <DriverTable />
-          </DashboardColumn>
-        </DashboardGrid>
-      </DashboardSection>
-
-      <DashboardSection title="ماموریت ها">
-        <DashboardGrid>
-          <DashboardColumn xl={6}>
-            <MissionTable />
-          </DashboardColumn>
-
-          <DashboardColumn xl={6}>
-            <FuelRecordTable />
-          </DashboardColumn>
-        </DashboardGrid>
-      </DashboardSection>
-
-      <DashboardSection title="یادآوری بیمه و سرویس">
-        <DashboardGrid>
-          <DashboardColumn xl={6}>
-            <InsuranceTable />
-          </DashboardColumn>
-          <DashboardColumn xl={6}>
-            <ServiceReminderTable />
-          </DashboardColumn>
-        </DashboardGrid>
-      </DashboardSection>
-    </>
-  );
-};
+const DashboardTables = () => <DashboardTabsCard title="جداول" tabs={TABLE_TABS} />;
 
 export default memo(DashboardTables);

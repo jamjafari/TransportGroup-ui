@@ -2,7 +2,7 @@ import React, { memo } from "react";
 
 import { DashboardGrid, DashboardColumn, KpiCard } from "@/components";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from '@/utils';
+import { formatMoney, formatNumber } from '@/utils';
 const FuelCostReportSummary = ({ summary = {} }) => {
   const { t } = useTranslation();
   const items = [
@@ -19,7 +19,7 @@ const FuelCostReportSummary = ({ summary = {} }) => {
     {
       title: "کل پرداختی‌های سوخت",
 
-      value: formatNumber(summary.totalFuelCost ?? 0),
+      value: formatMoney(summary.totalFuelCost ?? 0),
 
       color: "warning",
 
@@ -39,7 +39,7 @@ const FuelCostReportSummary = ({ summary = {} }) => {
     {
       title: "میانگین هزینه سوخت در هر ماه",
 
-      value: formatNumber(summary.averageCost ?? 0),
+      value: formatMoney(summary.averageCost ?? 0),
 
       color: "secondary",
 

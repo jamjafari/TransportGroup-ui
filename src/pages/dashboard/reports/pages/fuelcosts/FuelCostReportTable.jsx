@@ -1,15 +1,18 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 import { AppDataGrid, AttachmentsButton } from "@/components";
 
-import { formatJalaliDate } from "@/utils";
+import { formatJalaliDate, formatScaled, moneyUnit } from "@/utils";
 import { ATTACHMENT_OWNER_TYPE } from "@/constants/attachmentTypes";
 import { useTranslatedColumns } from "../../../../../hooks";
 import i18n from '@/i18n';
+import { plateColumn } from "@/components/common/plate";
 const FuelCostReportTable = ({ rows = [], loading }) => {
+  const { t } = useTranslation();
   const baseColumns = [
     {
-      field: "vehicleName",
+      ...plateColumn({ field: "vehicleName" }),
       headerName: "خودرو",
       width: 180,
       align: "center",
@@ -39,7 +42,9 @@ const FuelCostReportTable = ({ rows = [], loading }) => {
     },
     {
       field: "totalCost",
-      headerName: "هزینه پرداختی",
+      // ✅ مبلغ با ضریب (مثلاً میلیون تومان)
+      headerName: t("هزینه پرداختی ({{unit}})", { unit: moneyUnit() }),
+      renderCell: ({ value }) => formatScaled(value),
       width: 200,
       align: "center",
       headerAlign: "center",

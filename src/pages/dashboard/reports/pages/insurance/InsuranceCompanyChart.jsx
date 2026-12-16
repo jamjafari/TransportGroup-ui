@@ -8,7 +8,7 @@ const InsuranceCompanyChart = ({ categories, series }) => {
       title="هزینه بیمه بر اساس شرکت"
       subtitle="مقایسه شرکت‌های بیمه"
     >
-      <BarChart categories={categories} series={series} tooltip legend />
+      <BarChart money categories={categories} series={series} tooltip legend />
     </DashboardCard>
   );
 };

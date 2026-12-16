@@ -4,6 +4,7 @@ import { Autocomplete, TextField } from '@mui/material';
 
 
 import useTranslatedField from './useTranslatedField';
+import { IranPlate } from '@/components/common/plate';
 
 import {
   AppAutocompletePropTypes,
@@ -32,6 +33,7 @@ const AppAutocompleteform = ({
   onInputChange,
   sx, // ✅ اضافه شد — برای override لیبل/متن/راهنما
   slotProps, // ✅ اضافه شد — برای override لیست گزینه‌ها (Portal)
+  plate = false, // ✅ گزینه‌ها با الگوی پلاک ایران نمایش داده شوند (برچسب گزینه = شماره‌ی پلاک)
   ...rest
 }) => {
   const { tr } = useTranslatedField();
@@ -55,6 +57,17 @@ const AppAutocompleteform = ({
       disabled={disabled}
       disableClearable={disableClearable}
       getOptionLabel={translatedGetOptionLabel}
+      {...(plate ? {
+        renderOption: (props, option) => {
+          const { key, ...optionProps } = props;
+          const plateText = getOptionLabel ? getOptionLabel(option) : option?.label;
+          return (
+            <li key={key} {...optionProps}>
+              <IranPlate value={plateText} />
+            </li>
+          );
+        },
+      } : {})}
       isOptionEqualToValue={isOptionEqualToValue}
       onChange={onChange}
       onInputChange={onInputChange}

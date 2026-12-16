@@ -16,6 +16,7 @@ import useInspection from "../hooks/useInspection";
 import { inspectionResultChipKey } from "../constants";
 import { useTranslatedColumns } from "../../../../hooks";
 import { useTranslation } from "react-i18next";
+import { plateColumn } from "@/components/common/plate";
 const InspectionListPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -36,7 +37,7 @@ const InspectionListPage = () => {
 
   const baseColumns = useMemo(
     () => [
-      { field: "plateNumber", headerName: "خودرو", width: 140 },
+      plateColumn({ field: "plateNumber", headerName: "خودرو", width: 160 }),
       { field: "vendorName", headerName: "مرکز معاینه", width: 160 },
       {
         field: "inspectionDate",

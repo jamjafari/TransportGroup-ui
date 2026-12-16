@@ -22,7 +22,7 @@ const DriverTechnicalSection = ({
         <Grid size={{ xs: 12, md: 6 }}>
           <AppTextField
             fullWidth
-            requiredl
+            required
             label="شماره پرسنلی"
             name="personnelCode"
             value={values.personnelCode}
@@ -61,7 +61,7 @@ const DriverTechnicalSection = ({
           <AppSwitch
             label="راننده فعال است"
             name="isActive"
-            checked={values.isActive}
+            checked={!!values.isActive}
             onChange={(event) =>
               setFieldValue('isActive', event.target.checked)
             }

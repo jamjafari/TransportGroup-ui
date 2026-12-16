@@ -1,15 +1,15 @@
-import React, { memo, useMemo } from "react";
+import React, { memo, useMemo } from 'react';
 
-import AppDataGrid from "@/components/common/datagrid/AppDataGrid";
+import AppDataGrid from '@/components/common/datagrid/AppDataGrid';
 
-import StatusChip from "@/components/common/chips/StatusChip";
+import StatusChip from '@/components/common/chips/StatusChip';
 
-import BaseTableWidget from "./BaseTableWidget";
-import { useTranslation } from "react-i18next";
+import BaseTableWidget from './BaseTableWidget';
+import { useTranslation } from 'react-i18next';
 import {
   DashboardTablePropTypes,
   DashboardTableDefaultProps,
-} from "./DashboardTable.types";
+} from './DashboardTable.types';
 
 const DashboardTable = ({
   title,
@@ -48,7 +48,9 @@ const DashboardTable = ({
   const gridColumns = useMemo(
     () =>
       columns.map((column) => {
-        if (column.field !== "status") {
+        // نمایش پیش‌فرض ستون وضعیت فقط وقتی ستون نمایش خودش را ندارد
+        // (مثلاً جرایم: وضعیت عددی ۱..۴ با fineStatusChipKey به برچسب تبدیل می‌شود)
+        if (column.field !== 'status' || column.renderCell) {
           return column;
         }
 
@@ -85,6 +87,9 @@ const DashboardTable = ({
         pagination={pagination}
         loading={loading}
         toolbar={null}
+        // عنوان کامل ستون در حداکثر سه خط به‌جای حروف اول (به‌ویژه در انگلیسی)
+        headerLines={3}
+        headerFontSize={16}
       />
     </BaseTableWidget>
   );

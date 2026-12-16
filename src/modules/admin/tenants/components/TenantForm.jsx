@@ -18,6 +18,7 @@ import TenantLogoUploader from "./TenantLogoUploader";
 const defaultValues = {
   name: "",
   nameEn: "",
+  contactPhone: "",
   slug: "",
   subscriptionPlan: "",
   subscriptionExpiresAt: null,
@@ -25,8 +26,14 @@ const defaultValues = {
   maxUsers: "",
   isActive: true,
   vehicleRequestsEnabled: false,
+  waybillsEnabled: false,
   documentCloudReadingEnabled: false,
   excelCloudAiEnabled: false,
+  aiAnalyticsEnabled: false,
+  aiAnalyticsCloudAllowed: false,
+  aiMonthlyRequestQuota: "",
+  driverSmsEnabled: false,
+  driverVoiceCloudAllowed: false,
 };
 
 const TenantForm = ({
@@ -42,7 +49,7 @@ const TenantForm = ({
       setErrors(validationErrors);
 
       if (!hasErrors(validationErrors)) {
-        onSubmit?.(sanitizeNumericFields(values, ["maxVehicles", "maxUsers"]));
+        onSubmit?.(sanitizeNumericFields(values, ["maxVehicles", "maxUsers", "aiMonthlyRequestQuota"]));
       }
     },
     [onSubmit],

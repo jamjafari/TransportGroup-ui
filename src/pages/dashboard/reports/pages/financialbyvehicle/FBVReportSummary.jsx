@@ -2,23 +2,25 @@ import { Paper, Stack, Typography } from "@mui/material";
 
 import { DashboardGrid, DashboardColumn } from "@/components";
 import { useTranslation } from "react-i18next";
+import { formatMoney } from "@/utils";
 
 const FBVReportSummary = ({ summary = {} }) => {
   const { t } = useTranslation();
   const items = [
     {
       title: "کل هزینه ها",
-      value: summary.totalCost ?? 0,
+      // ✅ مبالغ با ضریب و واحد (مثلاً «۱٫۲۵ میلیون تومان»)
+      value: formatMoney(summary.totalCost ?? 0),
     },
 
     {
       title: "هزینه های سوخت",
-      value: summary.totalFuelCost ?? 0,
+      value: formatMoney(summary.totalFuelCost ?? 0),
     },
 
     {
       title: "هزینه های کل سرویس ها",
-      value: summary.totalExpenseCost ?? 0,
+      value: formatMoney(summary.totalExpenseCost ?? 0),
     },
 
     {

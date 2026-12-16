@@ -8,8 +8,10 @@ import { formatDate } from '@/utils';
 
 import * as vehicleRequestApi from '../api/vehicleRequestApi';
 import { REQUEST_STATUS, formatTime } from '../constants';
+import { MISSION_TRIP_TYPE, formatMissionRoute } from '@/modules/missions/constants';
 
 import RespondPanel from './RespondPanel';
+import { IranPlate } from '@/components/common/plate';
 
 const PENDING = 1;
 
@@ -18,12 +20,11 @@ const dateTime = (date, time) =>
 
 // ✅ یک کارت برای هر درخواست. mode="mine": لغو درخواست در انتظار؛ mode="manage": تأیید/رد.
 const RequestCard = ({ request, mode, onChanged }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [responding, setResponding] = useState(null); // 'approve' | 'reject' | null
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState('');
 
-  const arrow = i18n.dir() === 'rtl' ? '←' : '→';
   const isPending = request.status === PENDING;
 
   const handleCancel = async () => {
@@ -45,7 +46,12 @@ const RequestCard = ({ request, mode, onChanged }) => {
             {request.subject}
           </Typography>
           <Typography variant="bodyText" fontWeight={600}>
-            {request.originLocationName} {arrow} {request.destinationLocationName}
+            {/* درخواست با تاریخ برگشت ⇐ مأموریت رفت و برگشت */}
+            {formatMissionRoute(
+              request.originLocationName,
+              request.destinationLocationName,
+              request.returnDate ? MISSION_TRIP_TYPE.ROUND_TRIP : MISSION_TRIP_TYPE.ONE_WAY,
+            )}
           </Typography>
         </Box>
         <StatusChip status={REQUEST_STATUS[request.status]} size="medium" />
@@ -67,12 +73,10 @@ const RequestCard = ({ request, mode, onChanged }) => {
         {request.description && <Typography variant="bodyText">{request.description}</Typography>}
 
         {request.missionCode && (
-          <Alert severity="success" sx={{ py: 0 }}>
-            {t('مأموریت {{code}} — خودرو {{plate}}، راننده {{driver}}', {
-              code: request.missionCode,
-              plate: request.vehiclePlateNumber ?? '—',
-              driver: request.driverName ?? '—',
-            })}
+          <Alert severity="success" sx={{ py: 0, '& .MuiAlert-message': { display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' } }}>
+            <span>{t('مأموریت {{code}} — خودرو', { code: request.missionCode })}</span>
+            {request.vehiclePlateNumber ? <IranPlate value={request.vehiclePlateNumber} /> : '—'}
+            <span>{t('راننده {{driver}}', { driver: request.driverName ?? '—' })}</span>
           </Alert>
         )}
 

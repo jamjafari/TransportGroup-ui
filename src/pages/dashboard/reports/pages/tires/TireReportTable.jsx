@@ -21,6 +21,8 @@ import i18n from "@/i18n";
 
 import useTireReport from "./hooks/useTireReport";
 import { useTranslatedColumns } from "../../../../../hooks";
+import { plateColumn } from "@/components/common/plate";
+import { IranPlate } from "@/components/common/plate";
 
 const dash = (value) => (value === null || value === undefined || value === "" ? "—" : value);
 
@@ -58,7 +60,7 @@ const TireHistoryDialog = ({ tire, onClose }) => (
           <TableBody>
             {tire.history.map((h, index) => (
               <TableRow key={index}>
-                <TableCell sx={{ typography: "bodyText" }}>{h.vehiclePlate}</TableCell>
+                <TableCell sx={{ typography: "bodyText" }}><IranPlate value={h.vehiclePlate} /></TableCell>
                 <TableCell sx={{ typography: "bodyText" }}>{positionLabel(h.position)}</TableCell>
                 <TableCell sx={{ typography: "bodyText" }}>{formatJalaliDate(h.installDate)}</TableCell>
                 <TableCell sx={{ typography: "bodyText" }}>{formatNumber(h.installKM)}</TableCell>
@@ -93,10 +95,9 @@ const TireReportTable = () => {
         renderCell: ({ value }) => formatJalaliDate(value),
       },
       {
-        field: "vehiclePlate",
+        ...plateColumn({ field: "vehiclePlate" }),
         headerName: "خودرو",
         flex: 1,
-        renderCell: ({ value }) => dash(value),
         valueFormatter: (value) => dash(value),
       },
       {

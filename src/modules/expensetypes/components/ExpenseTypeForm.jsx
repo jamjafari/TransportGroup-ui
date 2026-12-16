@@ -7,6 +7,7 @@ import { hasErrors, validate } from "@/validation";
 import ExpenseTypeGeneralSection from "../sections/ExpenseTypeGeneralSection";
 
 import expenseTypeSchema from "../validation/expenseTypeSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   code: "",
@@ -44,6 +45,7 @@ const ExpenseTypeForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="expensetypes" setFieldValue={setFieldValue} />
           <ExpenseTypeGeneralSection
             values={values}
             errors={errors}

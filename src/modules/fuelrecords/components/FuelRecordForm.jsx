@@ -13,6 +13,7 @@ import useFuelRecordDrivers from "../hooks/useFuelRecordDrivers";
 import { sanitizeNumericFields } from "@/utils";
 
 import fuelRecordSchema from "../validation/fuelRecordSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   vehicleId: null,
@@ -74,6 +75,7 @@ const FuelRecordForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="fuelrecords" setFieldValue={setFieldValue} />
           <FuelRecordGeneralSection
             values={values}
             errors={errors}

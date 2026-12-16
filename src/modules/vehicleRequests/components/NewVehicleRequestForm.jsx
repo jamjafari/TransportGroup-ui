@@ -191,7 +191,7 @@ const NewVehicleRequestForm = ({ onCreated }) => {
             value={values.returnDate}
             onChange={(value) => set('returnDate', value)}
             error={!!errors.returnDate}
-            helperText={errors.returnDate}
+            helperText={errors.returnDate || 'با تاریخ برگشت، مأموریت رفت و برگشت ساخته می‌شود؛ بدون آن، فقط رفت'}
           />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>

@@ -18,6 +18,7 @@ const InsuranceGeneralSection = ({
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }}>
           <AppAutocompleteform
+            plate
             fullWidth
             required
             label="پلاک خودرو"

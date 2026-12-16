@@ -2,7 +2,7 @@ import React, { memo } from "react";
 
 import { DashboardGrid, DashboardColumn, KpiCard } from "@/components";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from '@/utils';
+import { formatMoney } from '@/utils';
 
 const ServiceReportKPI = ({ kpi = {} }) => {
   const { t } = useTranslation();
@@ -20,7 +20,7 @@ const ServiceReportKPI = ({ kpi = {} }) => {
     {
       title: "هزینه پرهزینه‌ترین خودرو",
 
-      value: formatNumber(kpi.mostExpensiveCost ?? 0),
+      value: formatMoney(kpi.mostExpensiveCost ?? 0),
 
       color: "warning",
 
@@ -30,7 +30,7 @@ const ServiceReportKPI = ({ kpi = {} }) => {
     {
       title: "میانگین هزینه هر خودرو",
 
-      value: formatNumber(kpi.averageCostPerVehicle ?? 0),
+      value: formatMoney(kpi.averageCostPerVehicle ?? 0),
 
       color: "primary",
 
@@ -40,7 +40,7 @@ const ServiceReportKPI = ({ kpi = {} }) => {
     {
       title: "میانگین هزینه هر سرویس",
 
-      value: formatNumber(kpi.averageCostPerService ?? 0),
+      value: formatMoney(kpi.averageCostPerService ?? 0),
 
       color: "info",
 

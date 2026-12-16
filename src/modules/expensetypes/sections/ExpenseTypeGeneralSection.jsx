@@ -46,7 +46,7 @@ const ExpenseTypeGeneralSection = ({
           <AppSwitch
             label="فعال"
             name="isActive"
-            checked={values.isActive}
+            checked={!!values.isActive}
             onChange={(event) =>
               setFieldValue('isActive', event.target.checked)
             }

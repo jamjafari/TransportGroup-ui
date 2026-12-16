@@ -1,0 +1,20 @@
+// ✅ بخش «فروش و اشتراک» (سطح پلتفرم، سوپرادمین)
+export { default as BillingSettingsPage } from './pages/BillingSettingsPage';
+export { default as AuditLogPage } from './pages/AuditLogPage';
+export { default as PartnerListPage } from './partners/pages/PartnerListPage';
+export { default as PartnerCreatePage } from './partners/pages/PartnerCreatePage';
+export { default as PartnerDetailPage } from './partners/pages/PartnerDetailPage';
+export { default as LeadListPage } from './leads/pages/LeadListPage';
+export { default as LeadCreatePage } from './leads/pages/LeadCreatePage';
+export { default as LeadDetailPage } from './leads/pages/LeadDetailPage';
+export { default as AttributionListPage } from './attributions/AttributionListPage';
+export { default as SalesPricingPage } from './pricing/pages/PricingPage';
+export { default as SubscriptionListPage } from './subscriptions/pages/SubscriptionListPage';
+export { default as AIPackagesPage } from './credits/pages/AIPackagesPage';
+export { default as AICreditAccountsPage } from './credits/pages/AICreditAccountsPage';
+export { default as InvoiceListPage } from './invoices/pages/InvoiceListPage';
+export { default as MyBillingPage } from './invoices/pages/MyBillingPage';
+export { default as PaymentGatewaysPage } from './paymentGateways/PaymentGatewaysPage';
+export { default as CommissionPage } from './commissions/pages/CommissionPage';
+export { default as SalesReportsPage } from './reports/pages/SalesReportsPage';
+export { default as PartnerApplicationsPage } from './applications/pages/PartnerApplicationsPage';

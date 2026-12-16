@@ -1,0 +1,467 @@
+export default [
+  {
+    id: 'ai-period-and-cards',
+    group: 'ai',
+    paths: [],
+    feature: 'aiAnalytics',
+    permission: 'AIAnalytics.View',
+    title: { fa: 'کار با صفحه‌های تحلیل هوشمند', en: 'Using the AI analytics pages' },
+    summary: {
+      fa: 'صفحه‌های داشبورد و تحلیل سوخت، نگهداری، مأموریت و هزینه همگی بالای صفحه انتخاب بازه دارند و ارقامشان را سرور از داده‌های ثبت‌شده‌ی سازمان حساب می‌کند.',
+      en: 'The dashboard and the fuel, maintenance, mission and cost analytics pages all have a period picker at the top, and their figures are calculated by the server from your organization\'s recorded data.',
+    },
+    sections: [
+      {
+        kind: 'fields',
+        title: { fa: 'انتخاب بازه', en: 'Period' },
+        items: [
+          { label: { fa: '۷ روز اخیر', en: 'Last 7 days' }, text: { fa: 'بازه‌های آماده: ۷ روز، ۳۰ روز، ۹۰ روز و یک سال اخیر. پیش‌فرض ۳۰ روز اخیر است.', en: 'Ready-made periods: last 7, 30 and 90 days, and last year. The default is the last 30 days.' } },
+          { label: { fa: 'از تاریخ', en: 'From date' }, text: { fa: 'شروع بازه‌ی دلخواه. با تغییر آن، دکمه‌ی بازه‌ی آماده از حالت انتخاب خارج می‌شود.', en: 'Start of a custom period. Changing it deselects the ready-made period.' } },
+          { label: { fa: 'تا تاریخ', en: 'To date' }, text: { fa: 'پایان بازه‌ی دلخواه. صفحه با هر تغییر بازه دوباره بارگذاری می‌شود.', en: 'End of a custom period. The page reloads whenever the period changes.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'کارت‌ها و برچسب‌ها', en: 'Cards and labels' },
+        items: [
+          { label: { fa: 'تقریبی', en: 'Estimate' }, text: { fa: 'عددی که از داده‌ی ناقص برآورد شده است، مثلاً وقتی کیلومتر همه‌ی خودروها ثبت نشده باشد.', en: 'A figure estimated from incomplete data, for example when not every vehicle has an odometer recorded.' } },
+          { label: { fa: 'مبتنی بر قاعده', en: 'Rule-based' }, text: { fa: 'نتیجه‌ی یک قاعده‌ی ثابت، مثل «سرویس معوق» یا «مصرف غیرعادی»؛ پیش‌بینی هوش مصنوعی نیست.', en: 'The result of a fixed rule, such as an overdue service or unusual consumption; it is not an AI prediction.' } },
+          { label: { fa: 'نسبت به دوره‌ی قبل', en: 'vs the previous period' }, text: { fa: 'زیر برخی کارت‌ها درصد تغییر نسبت به دوره‌ی هم‌طول قبلی نمایش داده می‌شود.', en: 'Some cards show the percentage change against the previous period of the same length.' } },
+          { label: { fa: 'محدودیت‌ها و داده‌های ناموجود', en: 'Limitations and missing data' }, text: { fa: 'این کارت می‌گوید کدام داده‌ها کم بوده‌اند و ارقام صفحه را چطور محدود کرده‌اند.', en: 'This card lists data that was missing and how it limits the figures on the page.' } },
+          { label: { fa: 'داده‌ی کافی نیست', en: 'Insufficient data' }, text: { fa: 'وقتی داده برای حساب کردن یک عدد کافی نباشد، به جای صفر ساختگی این عبارت نمایش داده می‌شود.', en: 'When there is not enough data to calculate a figure, this text is shown instead of a made-up zero.' } },
+          { label: { fa: 'داده‌ای برای نمایش وجود ندارد', en: 'No data to display' }, text: { fa: 'نمودار وقتی رسم می‌شود که داده‌ی واقعی وجود داشته باشد؛ در غیر این صورت این پیام را می‌بینید.', en: 'A chart is drawn only when there is real data; otherwise you see this message.' } },
+          { label: { fa: 'تحلیل هوشمند برای سازمان شما فعال نیست.', en: 'AI analytics is not enabled for your organization.' }, text: { fa: 'این قابلیت باید در تنظیمات سازمان فعال شود. با مدیر سامانه تماس بگیرید.', en: 'The feature must be turned on in your organization\'s settings. Contact your system administrator.' } },
+        ],
+      },
+    ],
+    keywords: { fa: ['هوش مصنوعی', 'بازه'], en: ['AI', 'period', 'date'] },
+  },
+  {
+    id: 'ai-dashboard',
+    group: 'ai',
+    paths: ['/ai-analytics'],
+    feature: 'aiAnalytics',
+    permission: 'AIAnalytics.View',
+    title: { fa: 'داشبورد تحلیل هوشمند', en: 'AI analytics dashboard' },
+    summary: {
+      fa: 'خلاصه‌ی عملکرد ناوگان در بازه‌ی انتخاب‌شده: وضعیت خودروها، هزینه‌ها، سوخت، مأموریت‌ها و مهم‌ترین هشدارها.',
+      en: 'A summary of fleet performance for the selected period: vehicle status, costs, fuel, missions and the top alerts.',
+    },
+    sections: [
+      {
+        kind: 'buttons',
+        title: { fa: 'دکمه‌ها', en: 'Buttons' },
+        items: [
+          { label: { fa: 'پرسش از دستیار', en: 'Ask the assistant' }, text: { fa: 'صفحه‌ی دستیار هوشمند ناوگان را باز می‌کند. فقط برای کاربرانی دیده می‌شود که اجازه‌ی پرسش دارند.', en: 'Opens the AI fleet assistant. Only shown to users allowed to ask questions.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'کارت‌ها', en: 'Cards' },
+        items: [
+          { label: { fa: 'تعداد خودروها', en: 'Vehicles' }, text: { fa: 'همراه با کارت‌های «در دسترس»، «در مأموریت» و «در تعمیر»، تقسیم خودروها بر اساس وضعیت را نشان می‌دهد.', en: 'Together with the Available, On Mission and Under repair cards, shows how vehicles split by status.' } },
+          { label: { fa: 'ضریب بهره‌برداری', en: 'Utilization' }, text: { fa: 'برآورد درصد استفاده از خودروها در بازه.', en: 'An estimate of how much the vehicles were used in the period, in percent.' } },
+          { label: { fa: 'کل هزینه‌ها', en: 'Total expenses' }, text: { fa: 'جمع هزینه‌ها به ریال، با درصد تغییر نسبت به دوره‌ی قبل.', en: 'Total costs in rials, with the change against the previous period.' } },
+          { label: { fa: 'مصرف در ۱۰۰ کیلومتر', en: 'Liters per 100 km' }, text: { fa: 'میانگین مصرف سوخت ناوگان.', en: 'Average fuel consumption of the fleet.' } },
+          { label: { fa: 'هزینه‌ی عملیاتی هر کیلومتر', en: 'Operating cost per km' }, text: { fa: 'برآورد هزینه به ازای هر کیلومتر حرکت.', en: 'Estimated cost for each kilometre driven.' } },
+          { label: { fa: 'مأموریت تکمیل‌شده', en: 'Completed missions' }, text: { fa: 'مأموریت‌های تمام‌شده در بازه؛ کارت «مأموریت در جریان» مأموریت‌های باز را می‌شمارد.', en: 'Missions finished in the period; the Active missions card counts open ones.' } },
+          { label: { fa: 'هشدار فوری', en: 'Urgent alerts' }, text: { fa: 'تعداد هشدارهای جدی، مثل بیمه یا معاینه‌ی منقضی.', en: 'Number of serious alerts, such as expired insurance or inspection.' } },
+          { label: { fa: 'خودرو با مصرف غیرعادی', en: 'Vehicles with unusual consumption' }, text: { fa: 'خودروهایی که مصرفشان خیلی بیشتر از خودروهای مشابه است.', en: 'Vehicles using much more fuel than similar vehicles.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'کارت‌های پایین صفحه', en: 'Lower cards' },
+        items: [
+          { label: { fa: 'مهم‌ترین هشدارها', en: 'Top alerts' }, text: { fa: 'هشدارهای بیمه، معاینه فنی و سرویس، جدی‌ترین و نزدیک‌ترین اول. حداکثر ۱۰ مورد نمایش داده می‌شود و بقیه با یک عدد «+» مشخص می‌شوند.', en: 'Insurance, inspection and service alerts, most serious and soonest first. Up to 10 are shown; the rest appear as a "+" count.' } },
+          { label: { fa: 'ترکیب هزینه‌ها', en: 'Cost breakdown' }, text: { fa: 'مبلغ سوخت، سرویس و تعمیر، معاینه فنی، بیمه و سایر هزینه‌ها و جمع آن‌ها.', en: 'Amounts for fuel, service and repair, inspection, insurance and other costs, plus the total.' } },
+          { label: { fa: 'خودروهای خارج از دسترس', en: 'Unavailable vehicles' }, text: { fa: 'پلاک خودروهایی که آماده‌ی کار نیستند و علت آن: در تعمیر، غیرفعال یا در مأموریت.', en: 'Plates of vehicles that are not ready for work and why: under repair, inactive or on a mission.' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ai-assistant',
+    group: 'ai',
+    paths: ['/ai-analytics/assistant'],
+    feature: 'aiAnalytics',
+    permission: 'AIAnalytics.Ask',
+    title: { fa: 'دستیار هوشمند ناوگان', en: 'AI fleet assistant' },
+    summary: {
+      fa: 'به زبان ساده درباره‌ی وضعیت، هزینه‌ها، سوخت، نگهداری و مأموریت‌ها سؤال کنید. دستیار فقط از ارقامی که سامانه برای سازمان شما حساب کرده استفاده می‌کند و به پایگاه داده دسترسی ندارد.',
+      en: 'Ask in plain language about status, costs, fuel, maintenance and missions. The assistant only uses figures the system calculated for your organization and has no access to the database.',
+    },
+    sections: [
+      {
+        kind: 'buttons',
+        title: { fa: 'گفت‌وگوها', en: 'Conversations' },
+        items: [
+          { label: { fa: 'گفت‌وگوی جدید', en: 'New conversation' }, text: { fa: 'صفحه‌ی گفت‌وگو را خالی می‌کند تا موضوع تازه‌ای شروع کنید. گفت‌وگو پس از اولین سؤال در فهرست سمت کنار ذخیره می‌شود.', en: 'Clears the chat so you can start a new topic. The conversation is saved to the side list after your first question.' } },
+          { label: { fa: 'فهرست گفت‌وگوها', en: 'Conversation list' }, text: { fa: 'گفت‌وگوهای قبلی خودتان با زمان آخرین پیام. با کلیک روی هر کدام، پرسش و پاسخ‌هایش دوباره باز می‌شود.', en: 'Your earlier conversations with the time of the last message. Click one to reopen its questions and answers.' } },
+          { label: { fa: 'حذف', en: 'Delete' }, text: { fa: 'آیکن سطل کنار هر گفت‌وگو، آن را بدون پرسش تأیید حذف می‌کند.', en: 'The bin icon next to a conversation deletes it straight away, without a confirmation step.' } },
+        ],
+      },
+      {
+        kind: 'fields',
+        title: { fa: 'پرسیدن سؤال', en: 'Asking a question' },
+        items: [
+          { label: { fa: 'نمونه‌ی سؤال‌ها:', en: 'Example questions:' }, text: { fa: 'در گفت‌وگوی خالی چند سؤال آماده می‌بینید؛ کلیک روی هر کدام همان را می‌فرستد.', en: 'An empty conversation shows ready-made questions; clicking one sends it.' } },
+          { label: { fa: 'سؤال خود را درباره‌ی ناوگان بنویسید...', en: 'Ask a question about your fleet...' }, text: { fa: 'سؤال را اینجا بنویسید؛ حداکثر ۱۰۰۰ نویسه. Enter سؤال را می‌فرستد و Shift+Enter به خط بعد می‌رود.', en: 'Type your question here, up to 1,000 characters. Enter sends it and Shift+Enter starts a new line.' } },
+          { label: { fa: 'ارسال', en: 'Send' }, text: { fa: 'سؤال را می‌فرستد. پاسخ مدل محلی ممکن است تا چند دقیقه طول بکشد؛ در این مدت دکمه غیرفعال است.', en: 'Sends the question. The local model may take a few minutes to answer; the button is disabled meanwhile.' } },
+          { label: { fa: '{{used}} از {{limit}} سؤال این ماه', en: '{{used}} of {{limit}} questions this month' }, text: { fa: 'نوار بالای صفحه مصرف ماهانه‌ی سازمان را نشان می‌دهد. نزدیک سقف زرد و پس از پایان سقف قرمز می‌شود و تا ماه بعد نمی‌توانید سؤال بفرستید.', en: 'The bar at the top shows your organization\'s monthly usage. It turns yellow near the limit and red when the limit is reached, after which you cannot send questions until next month.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'بخش‌های پاسخ', en: 'Parts of an answer' },
+        items: [
+          { label: { fa: 'هوش مصنوعی محلی', en: 'Local AI' }, text: { fa: 'نشان می‌دهد پاسخ را مدل محلی، «هوش مصنوعی ابری» یا «بدون هوش مصنوعی (محاسبات سامانه)» داده است. در حالت آخر، نشانگر را روی برچسب ببرید تا دلیل را ببینید.', en: 'Shows whether the answer came from the local model, Cloud AI, or Without AI (system figures). In the last case, hover over the label to see why.' } },
+          { label: { fa: 'اطمینان بالا', en: 'High confidence' }, text: { fa: 'میزان اطمینان پاسخ: بالا، متوسط یا پایین؛ بر اساس کامل بودن داده‌ها.', en: 'How confident the answer is: high, medium or low, based on how complete the data was.' } },
+          { label: { fa: 'بازه: {{from}} تا {{to}}', en: 'Period: {{from}} to {{to}}' }, text: { fa: 'بازه‌ای که پاسخ بر اساس آن حساب شده است؛ اگر مقایسه‌ای انجام شده باشد، بازه‌ی مقایسه هم نمایش داده می‌شود.', en: 'The period the answer was calculated for; if a comparison was made, the comparison period is shown too.' } },
+          { label: { fa: 'یافته‌های کلیدی', en: 'Key findings' }, text: { fa: 'نکته‌های اصلی پاسخ. «اقدامات پیشنهادی» کارهایی است که بر اساس هشدارها و ارقام پیشنهاد می‌شود.', en: 'The main points of the answer. Recommended actions are steps suggested from the alerts and figures.' } },
+          { label: { fa: 'ارقام پشتیبان، نمودارها و محدودیت‌ها', en: 'Supporting figures, charts and limitations' }, text: { fa: 'این دکمه جزئیات پاسخ را باز یا بسته می‌کند: اعداد دقیقی که پاسخ بر آن‌ها تکیه دارد، تا چهار نمودار و داده‌های ناموجود.', en: 'This button shows or hides the answer\'s details: the exact figures it relies on, up to four charts, and missing data.' } },
+        ],
+      },
+    ],
+    keywords: { fa: ['چت', 'سؤال', 'گفتگو'], en: ['chat', 'ask', 'question'] },
+  },
+  {
+    id: 'ai-fuel',
+    group: 'ai',
+    paths: ['/ai-analytics/fuel'],
+    feature: 'aiAnalytics',
+    permission: 'AIAnalytics.View',
+    title: { fa: 'تحلیل سوخت', en: 'Fuel analytics' },
+    summary: {
+      fa: 'مصرف و هزینه‌ی سوخت را در بازه‌ی انتخاب‌شده نشان می‌دهد و مصرف هر خودرو را با خودروهای مشابه مقایسه می‌کند.',
+      en: 'Shows fuel use and cost for the selected period and compares each vehicle\'s consumption with similar vehicles.',
+    },
+    sections: [
+      {
+        kind: 'tips',
+        title: { fa: 'کارت‌ها', en: 'Cards' },
+        items: [
+          { label: { fa: 'سوخت مصرفی', en: 'Fuel used' }, text: { fa: 'جمع لیتر سوخت‌گیری‌ها.', en: 'Total litres refuelled.' } },
+          { label: { fa: 'هزینه‌ی سوخت', en: 'Fuel cost' }, text: { fa: 'جمع هزینه‌ی سوخت به ریال؛ درصد تغییر، ماه جاری را با ماه قبل مقایسه می‌کند.', en: 'Total fuel cost in rials; the change compares this month with last month.' } },
+          { label: { fa: 'مصرف در ۱۰۰ کیلومتر', en: 'Liters per 100 km' }, text: { fa: 'میانگین مصرف ناوگان، حساب‌شده از یک باک‌پر تا باک‌پر بعدی.', en: 'Fleet average consumption, worked out from one full tank to the next.' } },
+          { label: { fa: 'هزینه‌ی سوخت هر کیلومتر', en: 'Fuel cost per km' }, text: { fa: 'برآورد هزینه‌ی سوخت به ازای هر کیلومتر.', en: 'Estimated fuel cost per kilometre.' } },
+          { label: { fa: 'میانگین سوخت هر خودرو', en: 'Average fuel per vehicle' }, text: { fa: 'میانگین لیتر سوخت هر خودرو.', en: 'Average litres per vehicle.' } },
+          { label: { fa: 'تعداد سوخت‌گیری', en: 'Fill-ups' }, text: { fa: 'تعداد سوخت‌گیری‌های ثبت‌شده.', en: 'Number of recorded refuellings.' } },
+          { label: { fa: 'خودرو با مصرف غیرعادی', en: 'Vehicles with unusual consumption' }, text: { fa: 'خودروهایی که مصرفشان بیش از حد مجاز از میانه‌ی گروه مشابه بالاتر است.', en: 'Vehicles whose consumption is too far above the median of their peer group.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'نمودار', en: 'Chart' },
+        items: [
+          { label: { fa: 'هزینه و حجم ماهانه‌ی سوخت', en: 'Monthly fuel cost' }, text: { fa: 'نمودار ستونی هزینه‌ی سوخت هر ماه به ریال.', en: 'Bar chart of fuel cost per month in rials.' } },
+        ],
+      },
+      {
+        kind: 'columns',
+        title: { fa: 'مصرف سوخت به تفکیک خودرو', en: 'Fuel consumption by vehicle' },
+        items: [
+          { label: { fa: 'پلاک', en: 'Plate number' }, text: { fa: 'پلاک خودرو. حداکثر ۳۰ خودرو نمایش داده می‌شود.', en: 'Vehicle plate. Up to 30 vehicles are shown.' } },
+          { label: { fa: 'گروه مشابه', en: 'Peer group' }, text: { fa: 'گروه خودروهای هم‌نوعی که این خودرو با آن‌ها مقایسه می‌شود.', en: 'The group of similar vehicles this one is compared with.' } },
+          { label: { fa: 'لیتر', en: 'Litres' }, text: { fa: 'سوخت مصرفی خودرو؛ ستون «هزینه (ریال)» مبلغ آن است.', en: 'Fuel the vehicle used; the Cost (rials) column is its amount.' } },
+          { label: { fa: 'لیتر در ۱۰۰ کیلومتر', en: 'L/100 km' }, text: { fa: 'مصرف خودرو.', en: 'The vehicle\'s consumption.' } },
+          { label: { fa: 'میانه‌ی گروه', en: 'Group median' }, text: { fa: 'مصرف میانه‌ی خودروهای گروه مشابه.', en: 'Median consumption of the peer group.' } },
+          { label: { fa: 'اختلاف', en: 'Difference' }, text: { fa: 'درصد بیشتر یا کمتر بودن مصرف از میانه‌ی گروه. اگر مصرف غیرعادی باشد، به رنگ زرد نمایش داده می‌شود.', en: 'How many percent above or below the group median the vehicle is. Unusual consumption is shown in yellow.' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ai-maintenance',
+    group: 'ai',
+    paths: ['/ai-analytics/maintenance'],
+    feature: 'aiAnalytics',
+    permission: 'AIAnalytics.View',
+    title: { fa: 'تحلیل نگهداری و تعمیرات', en: 'Maintenance analytics' },
+    summary: {
+      fa: 'هزینه‌های نگهداری، خرابی‌های تکراری و سرویس‌های دوره‌ای معوق یا نزدیک را در بازه‌ی انتخاب‌شده نشان می‌دهد.',
+      en: 'Shows maintenance costs, repeated failures and overdue or upcoming periodic services for the selected period.',
+    },
+    sections: [
+      {
+        kind: 'tips',
+        title: { fa: 'کارت‌ها', en: 'Cards' },
+        items: [
+          { label: { fa: 'هزینه‌ی نگهداری', en: 'Maintenance cost' }, text: { fa: 'جمع هزینه‌ی سرویس و تعمیر به ریال.', en: 'Total service and repair cost in rials.' } },
+          { label: { fa: 'تعداد سرویس و تعمیر', en: 'Services and repairs' }, text: { fa: 'همه‌ی رویدادها؛ کارت‌های «سرویس دوره‌ای» و «تعمیر» آن را به دو بخش تقسیم می‌کنند.', en: 'All events; the Periodic services and Repairs cards split it into two parts.' } },
+          { label: { fa: 'خودرو در تعمیر', en: 'Vehicles in repair' }, text: { fa: 'خودروهایی که اکنون در تعمیرگاه هستند.', en: 'Vehicles currently in the workshop.' } },
+          { label: { fa: 'سرویس معوق', en: 'Overdue services' }, text: { fa: 'سرویس‌هایی که از کیلومتر یا تاریخ موعد گذشته‌اند.', en: 'Services past their due odometer or date.' } },
+          { label: { fa: 'سرویس نزدیک', en: 'Upcoming services' }, text: { fa: 'سرویس‌هایی که موعدشان نزدیک است.', en: 'Services that are due soon.' } },
+          { label: { fa: 'خرابی تکراری', en: 'Repeated failures' }, text: { fa: 'تعمیرهایی که روی یک خودرو بیش از یک بار تکرار شده‌اند.', en: 'Repairs that happened more than once on the same vehicle.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'نمودار و جدول‌ها', en: 'Chart and tables' },
+        items: [
+          { label: { fa: 'هزینه‌ی ماهانه‌ی نگهداری', en: 'Monthly maintenance cost' }, text: { fa: 'نمودار ستونی هزینه‌ی نگهداری هر ماه.', en: 'Bar chart of maintenance cost per month.' } },
+          { label: { fa: 'سرویس‌های معوق', en: 'Overdue services' }, text: { fa: 'پلاک، نوع سرویس، کیلومتر مانده، روز مانده و موعد هر سرویس معوق. جدول «سرویس‌های نزدیک» همین ستون‌ها را دارد.', en: 'Plate, service type, km left, days left and due date of each overdue service. The Upcoming services table has the same columns.' } },
+          { label: { fa: 'هزینه‌ی نگهداری به تفکیک خودرو', en: 'Maintenance cost by vehicle' }, text: { fa: 'تعداد و هزینه‌ی سرویس هر خودرو.', en: 'Number and cost of services per vehicle.' } },
+          { label: { fa: 'خودروهای با هزینه‌ی غیرعادی بالا', en: 'Vehicles with unusually high costs' }, text: { fa: 'خودروهایی که هزینه‌شان خیلی بیشتر از میانه‌ی ناوگان است، همراه با همان میانه برای مقایسه.', en: 'Vehicles costing far more than the fleet median, with that median for comparison.' } },
+          { label: { fa: 'خرابی‌های تکراری', en: 'Repeated failures' }, text: { fa: 'پلاک، نوع تعمیر، تعداد تکرار و آخرین بار.', en: 'Plate, repair type, number of repeats and last time.' } },
+          { label: { fa: 'هزینه به تفکیک نوع سرویس', en: 'Cost by service type' }, text: { fa: 'تعداد و هزینه‌ی هر نوع سرویس.', en: 'Count and cost of each service type.' } },
+        ],
+      },
+    ],
+    keywords: { fa: ['سرویس', 'تعمیر'], en: ['service', 'repair'] },
+  },
+  {
+    id: 'ai-missions',
+    group: 'ai',
+    paths: ['/ai-analytics/missions'],
+    feature: 'aiAnalytics',
+    permission: 'AIAnalytics.View',
+    title: { fa: 'تحلیل مأموریت‌ها', en: 'Mission analytics' },
+    summary: {
+      fa: 'تعداد، مدت و مسافت مأموریت‌ها و عملکرد هر مسیر را در بازه‌ی انتخاب‌شده نشان می‌دهد.',
+      en: 'Shows mission counts, durations, distances and the performance of each route for the selected period.',
+    },
+    sections: [
+      {
+        kind: 'tips',
+        title: { fa: 'کارت‌ها', en: 'Cards' },
+        items: [
+          { label: { fa: 'مأموریت تکمیل‌شده', en: 'Completed missions' }, text: { fa: 'همراه با کارت‌های «در جریان»، «برنامه‌ریزی‌شده» و «لغوشده»، مأموریت‌ها را بر اساس وضعیت می‌شمارد.', en: 'With the Active, Planned and Cancelled cards, counts missions by status.' } },
+          { label: { fa: 'میانگین مدت مأموریت', en: 'Average mission duration' }, text: { fa: 'به ساعت؛ فقط از مأموریت‌هایی حساب می‌شود که ساعت شروع و پایان دارند.', en: 'In hours; calculated only from missions with both a start and end time.' } },
+          { label: { fa: 'مسافت کل', en: 'Total distance' }, text: { fa: 'کیلومتر کل مأموریت‌ها؛ کارت بعدی میانگین مسافت هر مأموریت است.', en: 'Total mission kilometres; the next card is the average per mission.' } },
+          { label: { fa: 'رسیدن به‌موقع', en: 'On-time arrival' }, text: { fa: 'درصد مأموریت‌هایی که به‌موقع رسیده‌اند؛ فقط وقتی حساب می‌شود که زمان برنامه‌ریزی‌شده ثبت شده باشد.', en: 'Percentage of missions that arrived on time; only calculated when a planned time was recorded.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'نمودار و جدول', en: 'Chart and table' },
+        items: [
+          { label: { fa: 'مأموریت‌های تکمیل‌شده در ماه', en: 'Completed missions per month' }, text: { fa: 'نمودار ستونی تعداد مأموریت‌های تمام‌شده در هر ماه.', en: 'Bar chart of finished missions each month.' } },
+          { label: { fa: 'عملکرد مسیرها', en: 'Route performance' }, text: { fa: 'برای هر مبدأ و مقصد: تعداد مأموریت، میانگین مسافت به کیلومتر و میانگین مدت به ساعت.', en: 'For each origin and destination: number of missions, average distance in km and average duration in hours.' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ai-costs',
+    group: 'ai',
+    paths: ['/ai-analytics/costs'],
+    feature: 'aiAnalytics',
+    permission: 'AIAnalytics.View',
+    title: { fa: 'تحلیل هزینه‌ها', en: 'Cost analytics' },
+    summary: {
+      fa: 'هزینه‌های عملیاتی ناوگان را به تفکیک بخش، نوع و خودرو نشان می‌دهد و با دوره‌ی هم‌طول قبلی مقایسه می‌کند.',
+      en: 'Shows fleet operating costs by area, type and vehicle, and compares them with the previous period of the same length.',
+    },
+    sections: [
+      {
+        kind: 'tips',
+        title: { fa: 'کارت‌ها', en: 'Cards' },
+        items: [
+          { label: { fa: 'کل هزینه‌ها', en: 'Total expenses' }, text: { fa: 'جمع هزینه‌ها به ریال با درصد تغییر نسبت به دوره‌ی قبل.', en: 'Total costs in rials with the change against the previous period.' } },
+          { label: { fa: 'هزینه به‌ازای هر خودرو', en: 'Cost per vehicle' }, text: { fa: 'کل هزینه تقسیم بر تعداد خودروها.', en: 'Total cost divided by the number of vehicles.' } },
+          { label: { fa: 'هزینه‌ی هر کیلومتر', en: 'Cost per km' }, text: { fa: 'برآورد هزینه به ازای هر کیلومتر حرکت.', en: 'Estimated cost per kilometre driven.' } },
+          { label: { fa: 'هزینه‌ی سوخت', en: 'Fuel cost' }, text: { fa: 'بخش سوخت از کل هزینه.', en: 'The fuel part of the total.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'نمودار و جدول‌ها', en: 'Chart and tables' },
+        items: [
+          { label: { fa: 'روند ماهانه‌ی هزینه‌ها', en: 'Monthly cost trend' }, text: { fa: 'نمودار خطی با دو خط: کل هزینه‌ها و سوخت.', en: 'Line chart with two lines: total costs and fuel.' } },
+          { label: { fa: 'مقایسه با دوره‌ی قبل (هم‌طول)', en: 'Comparison with the previous period (same length)' }, text: { fa: 'هزینه‌ی هر بخش (سوخت، سرویس و تعمیر، معاینه فنی، بیمه، سایر) در این دوره و دوره‌ی قبل.', en: 'Each area\'s cost (fuel, service and repair, inspection, insurance, other) this period and last period.' } },
+          { label: { fa: 'هزینه‌ها به تفکیک نوع', en: 'Costs by type' }, text: { fa: 'تعداد و مبلغ هر نوع هزینه.', en: 'Count and amount of each expense type.' } },
+          { label: { fa: 'هزینه به تفکیک خودرو', en: 'Cost by vehicle' }, text: { fa: 'برای هر خودرو: سوخت، سرویس و تعمیر، سایر (معاینه، بیمه و دیگر هزینه‌ها)، جمع، کیلومتر و هزینه‌ی هر کیلومتر. حداکثر ۳۰ خودرو نمایش داده می‌شود.', en: 'For each vehicle: fuel, service and repair, other (inspection, insurance and other costs), total, kilometres and cost per km. Up to 30 vehicles are shown.' } },
+        ],
+      },
+    ],
+    keywords: { fa: ['هزینه', 'مالی'], en: ['cost', 'expense', 'finance'] },
+  },
+  {
+    id: 'ai-usage',
+    group: 'ai',
+    paths: ['/ai-analytics/usage'],
+    feature: 'aiAnalytics',
+    permission: 'AIUsage.View',
+    title: { fa: 'مصرف و سقف هوش مصنوعی', en: 'AI usage and limits' },
+    summary: {
+      fa: 'مصرف هوش مصنوعی سازمان در ماه جاری و فاصله‌ی آن تا سقف ماهانه را نشان می‌دهد. این صفحه انتخاب بازه ندارد.',
+      en: 'Shows your organization\'s AI usage this month and how close it is to the monthly limit. This page has no period picker.',
+    },
+    sections: [
+      {
+        kind: 'tips',
+        title: { fa: 'سقف ماهانه', en: 'Monthly limit' },
+        items: [
+          { label: { fa: 'سقف ماهانه', en: 'Monthly limit' }, text: { fa: 'نام پلن، تعداد سؤال‌های پرسیده‌شده از سقف و درصد مصرف. نوار نزدیک سقف زرد و پس از پایان آن قرمز می‌شود.', en: 'The plan name, questions used out of the limit, and the percentage used. The bar turns yellow near the limit and red once it is reached.' } },
+          { label: { fa: 'دوره‌ی شمارش', en: 'Counting period' }, text: { fa: 'زیر نوار، تاریخ شروع دوره و تاریخ صفر شدن سقف آمده است. فقط پاسخ‌هایی که مدل هوش مصنوعی داده است شمرده می‌شوند.', en: 'Below the bar are the period start and the date the limit resets. Only answers given by an AI model count.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'کارت‌ها', en: 'Cards' },
+        items: [
+          { label: { fa: 'کل درخواست‌ها', en: 'Total requests' }, text: { fa: 'همه‌ی سؤال‌های این ماه.', en: 'All questions this month.' } },
+          { label: { fa: 'پاسخ مدل محلی', en: 'Local model answers' }, text: { fa: 'پاسخ‌هایی که مدل داخل شبکه‌ی شرکت داده است؛ «پاسخ مدل ابری» پاسخ‌های سرویس بیرونی است.', en: 'Answers from the model inside the company network; Cloud model answers come from the external service.' } },
+          { label: { fa: 'پاسخ بدون هوش مصنوعی', en: 'Answers without AI' }, text: { fa: 'پاسخ‌هایی که فقط از محاسبات سامانه ساخته شدند چون مدلی در دسترس نبود.', en: 'Answers built from system figures only because no model was available.' } },
+          { label: { fa: 'درخواست ناموفق', en: 'Failed requests' }, text: { fa: 'سؤال‌هایی که با خطا روبه‌رو شدند.', en: 'Questions that ended in an error.' } },
+          { label: { fa: 'توکن ورودی', en: 'Input tokens' }, text: { fa: 'حجم متنی که به مدل فرستاده شد؛ «توکن خروجی» حجم پاسخ مدل است.', en: 'Amount of text sent to the model; Output tokens is the size of the model\'s answers.' } },
+          { label: { fa: 'حجم تاریخچه‌ی گفت‌وگوها', en: 'Conversation history size' }, text: { fa: 'فضای گفت‌وگوهای ذخیره‌شده به مگابایت از سقف مجاز؛ با رسیدن به سقف، قدیمی‌ترین گفت‌وگوها خودکار حذف می‌شوند.', en: 'Space used by saved conversations in MB out of the allowance; at the limit, the oldest conversations are removed automatically.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'جدول‌ها', en: 'Tables' },
+        items: [
+          { label: { fa: 'مصرف به تفکیک کاربر', en: 'Usage by user' }, text: { fa: 'تعداد درخواست و توکن ورودی و خروجی هر کاربر.', en: 'Requests and input and output tokens per user.' } },
+          { label: { fa: 'مصرف به تفکیک مدل', en: 'Usage by model' }, text: { fa: 'نوع (محلی یا ابری)، نام مدل، درخواست و توکن‌ها.', en: 'Type (local or cloud), model name, requests and tokens.' } },
+          { label: { fa: 'مصرف به تفکیک قابلیت', en: 'Usage by feature' }, text: { fa: 'تعداد درخواست هر بخش از برنامه که از هوش مصنوعی استفاده می‌کند.', en: 'Requests from each part of the app that uses AI.' } },
+          { label: { fa: 'هزینه‌ی برآوردی', en: 'Estimated cost' }, text: { fa: 'هزینه‌ی API ابری یا برآورد هزینه‌ی داخلی، با مبلغ و واحد پول. مدل محلی بدون قیمت تنظیم‌شده هزینه‌ای ندارد.', en: 'Cloud API cost or internal cost estimate, with amount and currency. A local model without a configured price has no cost.' } },
+        ],
+      },
+    ],
+    keywords: { fa: ['سهمیه', 'توکن'], en: ['quota', 'tokens', 'billing'] },
+  },
+  {
+    id: 'ai-providers',
+    group: 'ai',
+    paths: ['/ai-analytics/providers'],
+    permission: 'AIProvider.Manage',
+    title: { fa: 'تنظیمات سرویس‌دهنده‌ی هوش مصنوعی', en: 'AI provider settings' },
+    summary: {
+      fa: 'سوپرادمین در این صفحه تعیین می‌کند دستیار برای همه‌ی سازمان‌ها از مدل محلی، ابری یا هر دو استفاده کند و آیا داده می‌تواند از شبکه‌ی شرکت خارج شود. کلیدهای دسترسی هرگز در این صفحه نمایش داده نمی‌شوند.',
+      en: 'Here the super admin decides whether the assistant uses the local model, the cloud model or both for every organization, and whether data may leave the company network. Access keys are never shown on this page.',
+    },
+    sections: [
+      {
+        kind: 'buttons',
+        title: { fa: 'دکمه‌ها', en: 'Buttons' },
+        items: [
+          { label: { fa: 'روشن/خاموش سرویس TransportGroup-ai', en: 'TransportGroup-ai on/off' }, text: { fa: 'هوش مصنوعی را برای کل سامانه روشن یا خاموش می‌کند و فوراً اعمال می‌شود. خاموش یعنی هیچ درخواستی به سرویس نمی‌رود و خواندن اسناد، گفتار به متن، دستیار و نگاشت اکسل بدون هوش مصنوعی کار می‌کنند. مدیر هر سازمان هم از «اشتراک و صورت‌حساب» می‌تواند فقط برای سازمان خود خاموشش کند؛ تعداد این سازمان‌ها زیر کارت نمایش داده می‌شود.', en: 'Turns AI on or off for the whole system, immediately. Off means no request reaches the service; document reading, speech-to-text, the assistant and Excel mapping work without AI. Each organization admin can also turn it off for their own organization from Subscription & Billing; the number of such organizations is shown under the card.' } },
+          { label: { fa: 'آدرس سرویس و «ذخیره و بررسی»', en: 'Service address and Save and check' }, text: { fa: 'آدرس سرویس TransportGroup-ai روی سرور، مثل http://127.0.0.1:8092. خالی یعنی آدرس تنظیمات سرور. اگر پورت پیش‌فرض (8090) را برنامه‌ی دیگری گرفته، سرویس را روی پورت آزاد دیگری اجرا کنید و آدرسش را اینجا بنویسید؛ پس از ذخیره، در دسترس بودن سرویس بررسی و نشان داده می‌شود. کلید داخلی همچنان فقط در تنظیمات سرور است.', en: 'The TransportGroup-ai address on the server, e.g. http://127.0.0.1:8092. Empty means the server setting. If the default port (8090) is taken by another program, run the service on another free port and enter its address here; after saving, reachability is checked and shown. The internal key stays in the server settings only.' } },
+          { label: { fa: 'بررسی سلامت', en: 'Health check' }, text: { fa: 'اتصال به همه‌ی سرویس‌دهنده‌ها را دوباره می‌سنجد و وضعیت کارت‌ها را تازه می‌کند.', en: 'Checks the connection to every provider again and refreshes the cards.' } },
+          { label: { fa: 'ذخیره', en: 'Save' }, text: { fa: 'تنظیمات بخش «سیاست انتخاب سرویس‌دهنده» را ذخیره می‌کند. تغییرات تا ذخیره نشوند اثری ندارند.', en: 'Saves the Provider selection policy settings. Changes have no effect until saved.' } },
+          { label: { fa: 'آزمایش اتصال', en: 'Test connection' }, text: { fa: 'روی کارت هر مدل، یک درخواست آزمایشی می‌فرستد و نتیجه را بالای صفحه نشان می‌دهد. برای مدلی که تنظیم نشده غیرفعال است.', en: 'On each model\'s card, sends a test request and shows the result at the top of the page. Disabled for a model that is not configured.' } },
+        ],
+      },
+      {
+        kind: 'fields',
+        title: { fa: 'موتور گفتگو', en: 'Conversation engine' },
+        items: [
+          { label: { fa: 'اجراکننده‌ی مدل محلی', en: 'Local model runtime' }, text: { fa: 'برنامه‌ای که مدل را روی سرور اجرا می‌کند: Ollama، vLLM یا هر سرور سازگار با OpenAI (مثل LM Studio). خالی یعنی تنظیمات خود سرویس TransportGroup-ai.', en: 'The program that runs the model on the server: Ollama, vLLM or any OpenAI-compatible server (e.g. LM Studio). Empty means the TransportGroup-ai service setting.' } },
+          { label: { fa: 'آدرس اجراکننده', en: 'Runtime address' }, text: { fa: 'مثل http://127.0.0.1:11434 برای Ollama روی همین سرور. برای مدل‌های بزرگ، اجراکننده را روی یک سرور GPU جداگانه اجرا کنید و آدرس آن را اینجا بنویسید؛ لازم نیست سرور اصلی قوی باشد.', en: 'E.g. http://127.0.0.1:11434 for Ollama on this server. For large models, run the runtime on a separate GPU server and enter its address here; the main server does not need to be powerful.' } },
+          { label: { fa: 'مدل محلی و «بارگذاری دوباره»', en: 'Local model and Reload' }, text: { fa: 'فهرست مدل‌هایی که واقعاً روی اجراکننده دانلود شده‌اند، با اندازه و تعداد پارامتر. یکی را انتخاب کنید یا نام را بنویسید. اگر مدل در فهرست نباشد هشدار می‌بینید. برای Ollama مدل جدید را از بخش «دانلود مدل جدید» همین کارت دانلود کنید؛ برای vLLM و بقیه، مدل روی خود سرور اجراکننده تنظیم می‌شود.', en: 'The models actually downloaded on the runtime, with size and parameter count. Pick one or type a name; a warning appears if it is not in the list. For Ollama, download new models from "Download a new model" in this card; for vLLM and others the model is set on the runtime server itself.' } },
+          { label: { fa: 'کلید دسترسی (اختیاری)', en: 'Access key (optional)' }, text: { fa: 'برای سروری که پشت reverse proxy با کلید محافظت شده است؛ به صورت «Authorization: Bearer» فرستاده می‌شود. رمزشده (AES-256-GCM) ذخیره می‌شود و دیگر نمایش داده نمی‌شود؛ خالی یعنی بدون تغییر. به کلید رمزنگاری سرور (SecretEncryption:Key) نیاز دارد. جزئیات در «راهنمای Ollama روی سرور دیگر».', en: 'For a server protected by a reverse proxy with a key; sent as "Authorization: Bearer". Stored encrypted (AES-256-GCM) and never shown again; empty means unchanged. Needs the server encryption key (SecretEncryption:Key). Details in "Ollama on another server".' } },
+          { label: { fa: 'سرور پشتیبان (اختیاری)', en: 'Backup server (optional)' }, text: { fa: 'سرور دومی با مدل و کلید خودش که وقتی سرور اصلی پاسخ نمی‌دهد استفاده می‌شود؛ ترتیب: سرور اصلی ← پشتیبان ← ابر (اگر مجاز باشد). جزئیات در «راهنمای Ollama روی سرور دیگر».', en: 'A second server with its own model and key, used when the main server does not answer; order: main → backup → cloud (if allowed). Details in "Ollama on another server".' } },
+          { label: { fa: 'دانلود مدل جدید', en: 'Download a new model' }, text: { fa: 'فقط برای Ollama. نام و برچسب مدل را از ollama.com/library بنویسید یا یکی از پیشنهادها (کوچک، متوسط، بزرگ) را بزنید و «دانلود» را بزنید. نوار پیشرفت مقدار دانلودشده را نشان می‌دهد و هر لحظه می‌توان آن را لغو کرد. هر بار فقط یک مدل دانلود می‌شود. دانلود در سرور ادامه دارد و بستن صفحه آن را متوقف نمی‌کند؛ اگر سرویس هوش مصنوعی در میانه راه‌اندازی دوباره شود، دوباره دانلود کنید تا از همان‌جا ادامه یابد. پس از پایان، مدل به فهرست اضافه می‌شود و با «استفاده از این مدل» و سپس «ذخیره‌ی موتور گفتگو» به کار می‌رود.', en: 'Ollama only. Type a model name and tag from ollama.com/library or click a suggestion (small, medium, large) and press Download. The progress bar shows how much is downloaded and the download can be cancelled at any time. Only one model downloads at a time. The download continues on the server even if the page is closed; if the AI service restarts midway, start it again and it resumes. When it finishes, the model appears in the list; use it with "Use this model" and then "Save conversation engine".' } },
+          { label: { fa: 'حذف مدل', en: 'Delete model' }, text: { fa: 'دکمه‌ی سطل کنار هر مدل دانلودشده، پس از تأیید، مدل را از اجراکننده حذف می‌کند تا فضای دیسک آزاد شود. مدلی که اکنون موتور گفتگوست یا در حال دانلود است حذف نمی‌شود. دانلود، لغو و حذف در گزارش تغییرات ثبت می‌شوند.', en: 'The bin button next to each downloaded model deletes it from the runtime after confirmation, freeing disk space. The model that is currently the conversation engine, or is downloading, cannot be deleted. Downloads, cancellations and deletions are recorded in the audit log.' } },
+          { label: { fa: 'حداکثر توکن ورودی', en: 'Max input tokens' }, text: { fa: 'اندازه‌ی پنجره‌ی ورودی مدل. مدل‌های کوچک‌تر پنجره‌ی کوچک‌تری دارند؛ خالی یعنی تنظیمات سرویس.', en: 'The model\'s input window size. Smaller models have smaller windows; empty means the service setting.' } },
+          { label: { fa: 'سرویس ابری', en: 'Cloud service' }, text: { fa: 'همه‌ی تنظیمات ابر همین‌جاست و نیازی به ویرایش تنظیمات سرور نیست: سرویس‌دهنده (Claude از Anthropic، یا هر سرویس سازگار با OpenAI مثل OpenAI، OpenRouter یا Azure)، نام مدل (مثل claude-sonnet-5-5)، آدرس (برای سازگار با OpenAI لازم است؛ برای Claude فقط برای درگاه شرکت) و کلید API. کلید با کلید رمزنگاری سرور رمز می‌شود و دیگر نمایش داده نمی‌شود؛ خالی گذاشتن آن یعنی بدون تغییر و «حذف کلید» آن را پاک می‌کند. سرویس‌دهنده‌ی «تنظیمات سرور» یعنی همان تنظیمات قبلی سرویس هوش مصنوعی. پس از ذخیره «آزمایش اتصال» کارت cloud را بزنید.', en: 'All cloud settings are here; there is no need to edit the server settings: the provider (Claude from Anthropic, or any OpenAI-compatible service such as OpenAI, OpenRouter or Azure), the model name (e.g. claude-sonnet-5-5), the address (required for OpenAI-compatible; for Claude only for a company gateway) and the API key. The key is encrypted with the server encryption key and never shown again; leaving it empty keeps it, and Remove key deletes it. The Server settings provider means the AI service\'s existing settings. After saving, press Test connection on the cloud card.' } },
+          { label: { fa: 'چه زمانی ابر استفاده می‌شود', en: 'When the cloud is used' }, text: { fa: 'سه شرط با هم: «سیاست انتخاب سرویس‌دهنده» ابر را بخواهد (فقط ابری، انتخاب دستی ابری، یا اول محلی با «رفتن به ابر» روشن)، کلید «ارسال خلاصه‌ی تحلیلی به بیرون از شبکه‌ی شرکت مجاز است» روشن باشد، و همان سازمان در صفحه‌ی ویرایش سازمان اجازه داده باشد. حالتی که ابر می‌خواهد بدون کلید ارسال به بیرون ذخیره نمی‌شود و پیام علت را می‌گوید. اطلاعات شخصی هرگز فرستاده نمی‌شود.', en: 'All three together: the provider selection policy asks for the cloud (Cloud only, manual selection of the cloud, or local first with Use the cloud on), Allow sending analytics summaries outside the company network is on, and that organization has allowed it on its edit page. A mode that needs the cloud cannot be saved without the external-transfer switch, and the message says why. Personal data is never sent.' } },
+          { label: { fa: 'ذخیره‌ی موتور گفتگو', en: 'Save conversation engine' }, text: { fa: 'از درخواست بعدی دستیار اعمال می‌شود؛ نیازی به راه‌اندازی دوباره‌ی سرویس نیست. تغییر در گزارش تغییرات ثبت می‌شود. راهنمای «کدام مدل برای این سرور مناسب است؟» اندازه‌ی مدل را بر اساس رم و GPU پیشنهاد می‌کند.', en: 'Applies from the assistant\'s next request; no service restart needed. The change is recorded in the audit log. The "Which model suits this server?" guide suggests a model size by RAM and GPU.' } },
+        ],
+      },
+      {
+        kind: 'fields',
+        title: { fa: 'سیاست انتخاب سرویس‌دهنده', en: 'Provider selection policy' },
+        items: [
+          { label: { fa: 'حالت', en: 'Mode' }, text: { fa: '«فقط مدل محلی (پیش‌فرض)»: هیچ داده‌ای بیرون نمی‌رود. «اول محلی، در صورت نیاز ابری»: فقط وقتی مدل محلی در دسترس نیست. «فقط ابری»: فقط برای سازمان‌هایی که ارسال بیرونی را مجاز کرده‌اند. «انتخاب دستی»: همیشه سرویس‌دهنده‌ی انتخاب‌شده.', en: 'Local model only (default): no data leaves. Local first, cloud if needed: only when the local model is unavailable. Cloud only: only for organizations that allow external transfer. Manual selection: always the chosen provider.' } },
+          { label: { fa: 'سرویس‌دهنده', en: 'Provider' }, text: { fa: 'فقط در حالت «انتخاب دستی» دیده می‌شود: محلی یا ابری. ابری همچنان به اجازه‌ی ارسال بیرونی نیاز دارد.', en: 'Only shown in Manual selection: Local or Cloud. The cloud still needs external-transfer permission.' } },
+          { label: { fa: 'رفتن به ابر وقتی مدل محلی در دسترس نیست', en: 'Use the cloud when the local model is unavailable' }, text: { fa: 'اگر روشن باشد، هنگام از کار افتادن مدل محلی سؤال به مدل ابری فرستاده می‌شود.', en: 'When on, questions go to the cloud model if the local model is down.' } },
+          { label: { fa: 'ارسال خلاصه‌ی تحلیلی به بیرون از شبکه‌ی شرکت مجاز است', en: 'Allow sending analytics summaries outside the company network' }, text: { fa: 'اجازه‌ی کلی سامانه برای ارسال به ابر. هر سازمان هم باید جداگانه اجازه بدهد. اطلاعات شخصی هرگز فرستاده نمی‌شود.', en: 'The system-wide permission to send to the cloud. Each organization must also allow it separately. Personal data is never sent.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'کارت مدل‌ها', en: 'Model cards' },
+        items: [
+          { label: { fa: 'مدل محلی', en: 'Local model' }, text: { fa: 'برای «مدل محلی» و «مدل ابری» یک کارت جدا هست با نوع و نام مدل و برچسب سلامت (مثلاً ok).', en: 'Local model and Cloud model each have a card with the provider type, model name and a health label (for example ok).' } },
+          { label: { fa: 'تنظیم‌شده', en: 'Configured' }, text: { fa: 'بله یا خیر؛ همراه با «فعال» که نشان می‌دهد مدل در حال استفاده است یا نه.', en: 'Yes or No, together with Active, which shows whether the model is in use.' } },
+          { label: { fa: 'موقتاً کنار گذاشته شده (خطاهای پیاپی)', en: 'Temporarily skipped (repeated failures)' }, text: { fa: 'مدل پس از چند خطای پشت سر هم مدتی استفاده نمی‌شود و بعد خودکار دوباره امتحان می‌شود.', en: 'After several failures in a row the model is skipped for a while, then tried again automatically.' } },
+          { label: { fa: 'آخرین بررسی', en: 'Last check' }, text: { fa: 'زمان آخرین سنجش سلامت. برچسب‌های پایین کارت قابلیت‌های مدل را نشان می‌دهند.', en: 'When health was last checked. The tags at the bottom list the model\'s capabilities.' } },
+          { label: { fa: 'هشدار اتصال سرویس', en: 'Service connection warning' }, text: { fa: 'اگر اتصال به سرویس TransportGroup-ai تنظیم نشده یا در دسترس نباشد، بالای صفحه هشدار می‌بینید و دستیار فقط پاسخ بدون هوش مصنوعی می‌دهد.', en: 'If the connection to the TransportGroup-ai service is not configured or not reachable, a warning appears at the top and the assistant only gives answers without AI.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'مصرف ماه جاری', en: 'This month\'s usage' },
+        items: [
+          { label: { fa: 'درخواست‌های محلی این ماه', en: 'Local requests this month' }, text: { fa: 'همراه با کارت‌های «درخواست‌های ابری این ماه»، «پاسخ بدون هوش مصنوعی» و «توکن‌های ابری»، مصرف کل سامانه را نشان می‌دهد.', en: 'With the Cloud requests this month, Answers without AI and Cloud tokens cards, shows usage across the whole system.' } },
+          { label: { fa: 'درخواست‌ها به تفکیک سازمان (ماه جاری)', en: 'Requests by organization (this month)' }, text: { fa: 'تعداد درخواست و جمع توکن‌های هر سازمان.', en: 'Requests and total tokens for each organization.' } },
+        ],
+      },
+    ],
+    keywords: { fa: ['مدل', 'ابر', 'سوپرادمین', 'موتور گفتگو', 'Ollama'], en: ['provider', 'cloud', 'LLM', 'admin', 'engine', 'Ollama', 'vLLM'] },
+  },
+  {
+    id: 'ai-remote-ollama',
+    group: 'ai',
+    paths: [],
+    permission: 'AIProvider.Manage',
+    title: { fa: 'راهنمای Ollama روی سرور دیگر', en: 'Ollama on another server' },
+    summary: {
+      fa: 'مدل‌ها می‌توانند روی سروری جدا از سرور برنامه (مثلاً یک سرور GPU) اجرا شوند. این راهنما گام‌به‌گام می‌گوید آن سرور را چطور آماده کنید، در صورت نیاز با کلید دسترسی محافظت کنید، کلید رمزنگاری سرور برنامه را بسازید، سرور پشتیبان تعریف کنید و مشکلات رایج را برطرف کنید. همه‌ی تنظیمات در کارت «موتور گفتگو» در صفحه‌ی تنظیمات سرویس‌دهنده‌ی هوش مصنوعی است.',
+      en: 'Models can run on a server separate from the application server (for example a GPU server). This guide explains step by step how to prepare that server, protect it with an access key if needed, create the application server\'s encryption key, define a backup server and fix common problems. All settings are in the "Conversation engine" card on the AI provider settings page.',
+    },
+    sections: [
+      {
+        kind: 'steps',
+        title: { fa: 'گام ۱: آماده‌سازی سرور Ollama (داخل شبکه‌ی شرکت)', en: 'Step 1: Prepare the Ollama server (inside the company network)' },
+        items: [
+          { label: { fa: '۱. نصب Ollama', en: '1. Install Ollama' }, text: { fa: 'روی سرور مدل، Ollama را از نصب‌کننده‌ی رسمی (ollama.com/download) نصب کنید. برای مدل‌های بزرگ این سرور باید GPU داشته باشد؛ سرور اصلی برنامه به GPU نیاز ندارد.', en: 'On the model server, install Ollama from the official installer (ollama.com/download). For large models this server needs a GPU; the main application server does not.' } },
+          { label: { fa: '۲. گوش دادن روی شبکه (ویندوز)', en: '2. Listen on the network (Windows)' }, text: { fa: 'Ollama به‌طور پیش‌فرض فقط از خود همان سرور (127.0.0.1) پاسخ می‌دهد. در PowerShell با دسترسی مدیر بزنید: setx OLLAMA_HOST 0.0.0.0:11434 /M — سپس Ollama را از آیکون کنار ساعت ببندید (Quit) و دوباره اجرا کنید.', en: 'By default Ollama only answers on its own server (127.0.0.1). In an administrator PowerShell run: setx OLLAMA_HOST 0.0.0.0:11434 /M — then quit Ollama from the tray icon and start it again.' } },
+          { label: { fa: '۲. گوش دادن روی شبکه (لینوکس)', en: '2. Listen on the network (Linux)' }, text: { fa: 'بزنید: sudo systemctl edit ollama — زیر [Service] بنویسید: Environment="OLLAMA_HOST=0.0.0.0:11434" — ذخیره کنید و بزنید: sudo systemctl restart ollama', en: 'Run: sudo systemctl edit ollama — under [Service] add: Environment="OLLAMA_HOST=0.0.0.0:11434" — save and run: sudo systemctl restart ollama' } },
+          { label: { fa: '۳. دیوار آتش', en: '3. Firewall' }, text: { fa: 'Ollama هیچ رمز یا احراز هویتی ندارد، پس پورت 11434 را فقط برای IP سرور سرویس TransportGroup-ai باز کنید و هرگز روی اینترنت باز نکنید. ویندوز: New-NetFirewallRule -DisplayName "Ollama" -Direction Inbound -Protocol TCP -LocalPort 11434 -RemoteAddress <IP سرور سرویس> -Action Allow — لینوکس (ufw): sudo ufw allow from <IP سرور سرویس> to any port 11434 proto tcp', en: 'Ollama has no password or authentication, so open port 11434 only to the IP of the TransportGroup-ai service server and never to the internet. Windows: New-NetFirewallRule -DisplayName "Ollama" -Direction Inbound -Protocol TCP -LocalPort 11434 -RemoteAddress <service server IP> -Action Allow — Linux (ufw): sudo ufw allow from <service server IP> to any port 11434 proto tcp' } },
+          { label: { fa: '۴. آزمایش اتصال از سرور سرویس', en: '4. Test the connection from the service server' }, text: { fa: 'اتصال را سرویس TransportGroup-ai برقرار می‌کند، نه مرورگر شما. پس روی سروری که این سرویس اجرا می‌شود بزنید: curl http://<IP سرور مدل>:11434/api/tags — اگر فهرستی از مدل‌ها (JSON) برگشت، اتصال درست است.', en: 'The TransportGroup-ai service makes the connection, not your browser. So on the server that runs the service, run: curl http://<model server IP>:11434/api/tags — if it returns a list of models (JSON), the connection works.' } },
+          { label: { fa: '۵. تنظیم در برنامه', en: '5. Configure in the app' }, text: { fa: 'در کارت «موتور گفتگو»، بخش «سرور اصلی»: اجراکننده را Ollama و آدرس را http://<IP سرور مدل>:11434 بگذارید و «بارگذاری دوباره» را بزنید. مدل‌های آن سرور در فهرست می‌آیند؛ اگر مدلی نیست، از «دانلود مدل جدید» همین‌جا روی همان سرور دانلود کنید. مدل را انتخاب و «ذخیره‌ی موتور گفتگو» را بزنید؛ از سؤال بعدی اعمال می‌شود. با «بررسی سلامت» بالای صفحه مطمئن شوید کارت «مدل محلی» سبز (ok) است.', en: 'In the "Conversation engine" card, "Main server" section: set the runtime to Ollama and the address to http://<model server IP>:11434 and press Reload. That server\'s models appear in the list; if one is missing, download it onto that server from "Download a new model" here. Pick the model and press "Save conversation engine"; it applies from the next question. Use "Health check" at the top of the page to confirm the "Local model" card is green (ok).' } },
+        ],
+      },
+      {
+        kind: 'steps',
+        title: { fa: 'گام ۲ (اختیاری): محافظت با کلید دسترسی', en: 'Step 2 (optional): Protect it with an access key' },
+        items: [
+          { label: { fa: 'چه وقت لازم است', en: 'When it is needed' }, text: { fa: 'وقتی سرور مدل بیرون از شبکه‌ی امن شرکت است (دیتاسنتر دیگر، اینترنت) یا نمی‌توان دسترسی را فقط با دیوار آتش محدود کرد. Ollama خودش کلید ندارد؛ یک reverse proxy (مثل Nginx یا Caddy) جلوی آن قرار می‌گیرد، HTTPS می‌دهد و کلید را بررسی می‌کند. برنامه کلید را با هر درخواست به صورت «Authorization: Bearer <کلید>» می‌فرستد (گفتگو، فهرست مدل‌ها، دانلود، حذف و آزمایش).', en: 'When the model server is outside the company\'s trusted network (another datacenter, the internet) or access cannot be limited by firewall alone. Ollama has no key of its own; a reverse proxy (such as Nginx or Caddy) sits in front of it, provides HTTPS and checks the key. The app sends the key with every request as "Authorization: Bearer <key>" (chat, model list, download, delete and test).' } },
+          { label: { fa: '۱. ساخت کلید', en: '1. Create a key' }, text: { fa: 'یک کلید تصادفی بسازید، مثلاً در لینوکس: openssl rand -hex 32 — کلید فقط می‌تواند حروف لاتین، عدد و نشانه‌ها باشد (بدون فاصله، حداکثر ۵۰۰ نویسه).', en: 'Create a random key, e.g. on Linux: openssl rand -hex 32 — the key may only contain Latin letters, digits and symbols (no spaces, at most 500 characters).' } },
+          { label: { fa: '۲. Ollama فقط روی خود سرور', en: '2. Ollama on localhost only' }, text: { fa: 'در این حالت OLLAMA_HOST را روی 127.0.0.1:11434 (پیش‌فرض) بگذارید تا فقط proxy به آن دسترسی داشته باشد.', en: 'In this setup keep OLLAMA_HOST at 127.0.0.1:11434 (the default) so only the proxy can reach it.' } },
+          { label: { fa: '۳. نمونه‌ی تنظیم Nginx', en: '3. Sample Nginx configuration' }, text: { fa: 'در بلوک server با گواهی HTTPS: location / { if ($http_authorization != "Bearer <کلید>") { return 401; } proxy_pass http://127.0.0.1:11434; proxy_set_header Host localhost; proxy_buffering off; proxy_read_timeout 600s; client_max_body_size 0; } — proxy_buffering off برای نمایش پیشرفت دانلود و proxy_read_timeout برای مدل‌های کند لازم است.', en: 'In a server block with an HTTPS certificate: location / { if ($http_authorization != "Bearer <key>") { return 401; } proxy_pass http://127.0.0.1:11434; proxy_set_header Host localhost; proxy_buffering off; proxy_read_timeout 600s; client_max_body_size 0; } — proxy_buffering off is needed for download progress and proxy_read_timeout for slow models.' } },
+          { label: { fa: '۴. ثبت در برنامه', en: '4. Enter it in the app' }, text: { fa: 'آدرس را https://<نام سرور> (همان آدرس proxy) بنویسید و کلید را در «کلید دسترسی (اختیاری)» وارد کنید و ذخیره کنید. کلید رمزشده ذخیره می‌شود و دیگر نمایش داده نمی‌شود؛ فقط برچسب «کلید تنظیم شده است» دیده می‌شود. برای تغییر، کلید جدید را بنویسید؛ برای حذف، «حذف کلید» و سپس ذخیره. نام کاربری و رمز را داخل آدرس ننویسید (پذیرفته نمی‌شود).', en: 'Enter the address as https://<server name> (the proxy address), enter the key in "Access key (optional)" and save. The key is stored encrypted and never shown again; only the "Key is set" label appears. To change it, type a new key; to remove it, press "Remove key" and save. Do not put a user name or password in the address (it is rejected).' } },
+        ],
+      },
+      {
+        kind: 'steps',
+        title: { fa: 'گام ۳: کلید رمزنگاری سرور برنامه (یک بار برای هر سرور)', en: 'Step 3: The application server\'s encryption key (once per server)' },
+        items: [
+          { label: { fa: 'چرا', en: 'Why' }, text: { fa: 'کلیدهای دسترسی با AES-256-GCM و یک کلید اصلی رمز می‌شوند که در پایگاه داده نیست؛ پس با داشتن نسخه‌ای از پایگاه داده نمی‌توان کلیدها را خواند. تا این کلید اصلی تنظیم نشود، ذخیره‌ی کلید دسترسی ممکن نیست (بقیه‌ی تنظیمات کار می‌کنند) و کارت این را اعلام می‌کند.', en: 'Access keys are encrypted with AES-256-GCM and a master key that is not in the database, so a copy of the database alone cannot reveal them. Until the master key is set, access keys cannot be saved (everything else works) and the card says so.' } },
+          { label: { fa: '۱. ساخت کلید اصلی', en: '1. Generate the master key' }, text: { fa: 'روی سرور برنامه در PowerShell: $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b) — یا در لینوکس: openssl rand -base64 32', en: 'On the application server in PowerShell: $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b) — or on Linux: openssl rand -base64 32' } },
+          { label: { fa: '۲. قرار دادن در تنظیمات سرور', en: '2. Put it in the server settings' }, text: { fa: 'در فایل api\\appsettings.Local.json اضافه کنید: "SecretEncryption": { "Key": "<کلید base64>" } — یا متغیر محیطی SecretEncryption__Key. سپس برنامه را دوباره راه‌اندازی کنید (در IIS: Recycle برای Application Pool). این فایل با انتشار نسخه‌ی جدید بازنویسی نمی‌شود.', en: 'In api\\appsettings.Local.json add: "SecretEncryption": { "Key": "<base64 key>" } — or the environment variable SecretEncryption__Key. Then restart the application (in IIS: recycle the application pool). A new publish does not overwrite this file.' } },
+          { label: { fa: '۳. پشتیبان‌گیری از کلید اصلی', en: '3. Back up the master key' }, text: { fa: 'کلید اصلی را جای امنی جدا از پشتیبان پایگاه داده نگه دارید. اگر گم یا عوض شود، کلیدهای ذخیره‌شده باز نمی‌شوند: کارت «کلید نامعتبر؛ دوباره وارد کنید» نشان می‌دهد و تا وارد کردن دوباره، بدون کلید درخواست فرستاده می‌شود. برای انتقال به سرور دیگر، همان کلید اصلی را آنجا هم بگذارید.', en: 'Keep the master key somewhere safe, separate from database backups. If it is lost or changed, stored keys cannot be opened: the card shows "Invalid key; enter it again" and requests go without a key until it is re-entered. When moving to another server, set the same master key there too.' } },
+        ],
+      },
+      {
+        kind: 'fields',
+        title: { fa: 'سرور پشتیبان', en: 'Backup server' },
+        items: [
+          { label: { fa: 'سرور پشتیبان (اختیاری)', en: 'Backup server (optional)' }, text: { fa: 'سرور Ollama یا vLLM دومی که وقتی سرور اصلی پاسخ نمی‌دهد استفاده می‌شود. ترتیب همیشه: سرور اصلی ← سرور پشتیبان ← ابر (فقط اگر سیاست انتخاب و اجازه‌ی ارسال بیرونی مجاز کنند). پشتیبان هم «محلی» حساب می‌شود و داده بیرون نمی‌رود.', en: 'A second Ollama or vLLM server used when the main server does not answer. The order is always: main server → backup server → cloud (only if the selection policy and external-transfer permission allow). The backup also counts as local, so data does not leave.' } },
+          { label: { fa: 'چه وقت به پشتیبان می‌رود', en: 'When it switches to the backup' }, text: { fa: 'وقتی سرور اصلی وصل نشود، در زمان مقرر پاسخ ندهد، مدل روی آن نباشد، کلید را نپذیرد یا خطای سرور بدهد. پس از چند خطای پیاپی، سرور اصلی مدتی کنار گذاشته می‌شود و سؤال‌ها مستقیم به پشتیبان می‌روند تا کاربران منتظر نمانند.', en: 'When the main server cannot be reached, does not answer in time, does not have the model, rejects the key or returns a server error. After several failures in a row the main server is skipped for a while and questions go straight to the backup so users do not wait.' } },
+          { label: { fa: 'آدرس سرور پشتیبان', en: 'Backup server address' }, text: { fa: 'مثل http://10.0.0.21:11434. همان آماده‌سازی گام ۱ (و در صورت نیاز گام ۲) را برای این سرور هم انجام دهید. خالی یعنی بدون سرور پشتیبان.', en: 'E.g. http://10.0.0.21:11434. Do the same preparation as Step 1 (and Step 2 if needed) for this server too. Empty means no backup server.' } },
+          { label: { fa: 'مدل سرور پشتیبان', en: 'Backup server model' }, text: { fa: 'می‌تواند کوچک‌تر از مدل اصلی باشد (مثلاً سرور اصلی GPU با مدل ۱۴B و پشتیبان بدون GPU با مدل ۳B). مدل باید روی همان سرور دانلود شده باشد؛ در بخش «مدیریت مدل‌های» گزینه‌ی «سرور پشتیبان» را بزنید تا روی آن دانلود یا حذف کنید.', en: 'It can be smaller than the main model (for example a 14B model on a GPU main server and a 3B model on a CPU backup). The model must be downloaded on that server; choose "Backup server" under "Manage models of" to download or delete on it.' } },
+          { label: { fa: 'اجراکننده‌ی سرور پشتیبان', en: 'Backup server runtime' }, text: { fa: 'خالی یعنی همان نوع سرور اصلی. کلید دسترسی پشتیبان جدا از سرور اصلی است.', en: 'Empty means the same type as the main server. The backup\'s access key is separate from the main server\'s.' } },
+          { label: { fa: 'دیدن اینکه پاسخ از کجا آمده', en: 'Seeing where an answer came from' }, text: { fa: 'بعد از «بررسی سلامت»، کارت جداگانه‌ای برای سرور پشتیبان با وضعیت آن دیده می‌شود. در گزارش مصرف هوش مصنوعی، پاسخ‌های سرور پشتیبان با نام local-backup ثبت می‌شوند.', en: 'After "Health check", a separate card shows the backup server and its status. In AI usage records, answers from the backup are recorded as local-backup.' } },
+        ],
+      },
+      {
+        kind: 'tips',
+        title: { fa: 'عیب‌یابی', en: 'Troubleshooting' },
+        items: [
+          { label: { fa: 'connection-failed', en: 'connection-failed' }, text: { fa: 'سرویس به سرور مدل وصل نمی‌شود: Ollama اجرا نیست، OLLAMA_HOST روی 0.0.0.0 نیست، یا دیوار آتش پورت را بسته است. آزمایش curl گام ۱ را روی سرور سرویس تکرار کنید.', en: 'The service cannot connect to the model server: Ollama is not running, OLLAMA_HOST is not 0.0.0.0, or the firewall blocks the port. Repeat the Step 1 curl test on the service server.' } },
+          { label: { fa: 'auth-failed (۴۰۱/۴۰۳)', en: 'auth-failed (401/403)' }, text: { fa: 'proxy کلید را نپذیرفت: کلید برنامه با کلید تنظیم Nginx یکی نیست، یا کلید هنوز ذخیره نشده است (کلید جدید پس از «ذخیره‌ی موتور گفتگو» به کار می‌رود).', en: 'The proxy rejected the key: the app\'s key differs from the one in the Nginx configuration, or it has not been saved yet (a new key is used after "Save conversation engine").' } },
+          { label: { fa: 'model-unavailable', en: 'model-unavailable' }, text: { fa: 'مدل انتخاب‌شده روی آن سرور دانلود نشده است. آن را از «دانلود مدل جدید» دانلود کنید یا مدل دیگری از فهرست انتخاب کنید.', en: 'The chosen model is not downloaded on that server. Download it from "Download a new model" or pick another model from the list.' } },
+          { label: { fa: 'timeout', en: 'timeout' }, text: { fa: 'مدل برای آن سرور بزرگ است (مخصوصاً بدون GPU) یا proxy زودتر قطع می‌کند. مدل کوچک‌تری انتخاب کنید یا proxy_read_timeout را بیشتر کنید.', en: 'The model is too large for that server (especially without a GPU) or the proxy cuts off early. Choose a smaller model or increase proxy_read_timeout.' } },
+          { label: { fa: 'کلید نامعتبر؛ دوباره وارد کنید', en: 'Invalid key; enter it again' }, text: { fa: 'کلید اصلی سرور برنامه (SecretEncryption:Key) عوض شده یا گم شده است. کلید دسترسی را دوباره وارد و ذخیره کنید.', en: 'The application server\'s master key (SecretEncryption:Key) was changed or lost. Enter the access key again and save.' } },
+          { label: { fa: 'دانلود پیشرفت نشان نمی‌دهد', en: 'Download shows no progress' }, text: { fa: 'اگر پشت proxy هستید، proxy_buffering off در تنظیم Nginx لازم است.', en: 'Behind a proxy, proxy_buffering off is required in the Nginx configuration.' } },
+        ],
+      },
+    ],
+    keywords: { fa: ['سرور دیگر', 'سرور پشتیبان', 'کلید دسترسی', 'رمزنگاری', 'Nginx', 'دیوار آتش', 'OLLAMA_HOST'], en: ['remote', 'backup server', 'failover', 'access key', 'encryption', 'reverse proxy', 'firewall', 'OLLAMA_HOST'] },
+  },
+];

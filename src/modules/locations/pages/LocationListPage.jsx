@@ -5,6 +5,7 @@ import { ImportExcelButton, IMPORT_ENTITY } from "@/modules/dataImport";
 import { useNavigate } from "react-router-dom";
 
 import { AppDataGrid } from "@/components";
+import { Alert } from "@mui/material";
 import { AppButton, ConfirmDialog, StatusChip } from "@/components";
 
 import useLocation from "../hooks/useLocation";
@@ -102,6 +103,15 @@ const LocationListPage = () => {
         />
         <ImportExcelButton entityType={IMPORT_ENTITY.LOCATION} onImported={() => getLocations()} />
       </Stack>
+
+      {/* ✅ مکان‌های بدون مختصات: مسیریابی و دکمه‌ی «مسیریابی» برای آن‌ها کار نمی‌کند */}
+      {locations.some((l) => l.latitude == null || l.longitude == null) && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          {t('{{count}} مکان مختصات ندارد؛ برای آن‌ها مسیریابی ممکن نیست. عرض و طول جغرافیایی را در ویرایش مکان وارد کنید.', {
+            count: locations.filter((l) => l.latitude == null || l.longitude == null).length,
+          })}
+        </Alert>
+      )}
 
       <AppDataGrid
         rows={locations}

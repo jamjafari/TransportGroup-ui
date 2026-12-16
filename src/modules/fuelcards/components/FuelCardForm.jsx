@@ -7,6 +7,7 @@ import { hasErrors, validate } from "@/validation";
 import FuelCardGeneralSection from "../sections/FuelCardGeneralSection";
 
 import fuelCardSchema from "../validation/fuelCardSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   cardNumber: "",
@@ -44,6 +45,7 @@ const FuelCardForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="fuelcards" setFieldValue={setFieldValue} />
           <FuelCardGeneralSection
             values={values}
             errors={errors}

@@ -13,3 +13,4 @@ export * from './missions';
 export * from './admin';
 export * from './insurances';
 export * from './services';
+export * from './partnerPortal';

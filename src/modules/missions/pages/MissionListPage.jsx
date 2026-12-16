@@ -8,17 +8,26 @@ import { AppDataGrid } from "@/components";
 import { AppButton, ConfirmDialog, StatusChip } from "@/components";
 
 import useMission from "../hooks/useMission";
-import { missionStatusOptions } from "../constants";
-import { gregorianYearToJalali, formatJalaliDate } from "@/utils";
+import { missionStatusOptions, tripTypeLabel, formatMissionRoute } from "../constants";
+import { formatJalaliDate, formatNumber } from "@/utils";
+import { formatDuration } from "../utils/polyline";
 import { useTranslatedColumns } from "@/hooks";
 import { useTranslation } from "react-i18next";
+import { plateColumn } from "@/components/common/plate";
+import { useAuth } from "@/hooks";
+import MissionQuickUpdateDialog from "../components/MissionQuickUpdateDialog";
+import NavigateButton from "../components/NavigateButton";
 const MissionListPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { can } = useAuth();
+  const canQuickUpdate = can("Mission.Edit");
 
   const { missions, loading, getMissions, deleteMission } = useMission();
 
   const [deleteTarget, setDeleteTarget] = useState(null);
+  // ✅ به‌روزرسانی سریع (وضعیت و اطلاعات بازگشت) بدون رفتن به صفحه‌ی ویرایش
+  const [quickTarget, setQuickTarget] = useState(null);
   const missionLabel = useCallback(
     (value) =>
       missionStatusOptions.find((option) => option.value === value)?.label ??
@@ -45,9 +54,9 @@ const MissionListPage = () => {
         width: 130,
       },
       {
-        field: "vehicleName",
+        ...plateColumn({ field: "vehicleName" }),
         headerName: "پلاک خودرو",
-        width: 120,
+        width: 160,
       },
       {
         field: "driverName",
@@ -55,16 +64,31 @@ const MissionListPage = () => {
         width: 130,
       },
       {
-        field: "originLocationName",
-        headerName: "مبدا",
-        width: 140,
+        field: "tripType",
+        headerName: "نوع",
+        width: 120,
+        renderCell: ({ value }) => t(tripTypeLabel(value)),
+        valueFormatter: (value) => tripTypeLabel(value),
       },
       {
-        field: "destinationLocationName",
-        headerName: "مقصد",
-        width: 130,
+        field: "route",
+        headerName: "مسیر",
+        minWidth: 260,
+        flex: 1,
+        renderCell: ({ row }) => formatMissionRoute(row.originLocationName, row.destinationLocationName, row.tripType),
+        valueFormatter: (_value, row) => formatMissionRoute(row.originLocationName, row.destinationLocationName, row.tripType),
       },
 
+      {
+        // ✅ مسیر برنامه‌ریزی‌شده (موتور مسیریابی، بدون ترافیک)
+        field: "plannedDistanceKm",
+        headerName: "مسیر برنامه‌ریزی‌شده",
+        width: 170,
+        renderCell: ({ row }) =>
+          row.plannedDistanceKm != null
+            ? `${formatNumber(row.plannedDistanceKm, { maximumFractionDigits: 1 })} ${t("کیلومتر")} · ${formatDuration(row.plannedDurationMinutes, t, formatNumber)}`
+            : "—",
+      },
       {
         field: "startDate",
         headerName: "تاریخ شروع",
@@ -72,7 +96,7 @@ const MissionListPage = () => {
         renderCell: ({ row }) => formatJalaliDate(row.startDate),
       },
       {
-        field: "endtDate",
+        field: "endDate",
         headerName: "تاریخ پایان",
         width: 130,
         renderCell: ({ row }) => formatJalaliDate(row.endDate),
@@ -99,7 +123,7 @@ const MissionListPage = () => {
       },
       {
         field: "distanceKm",
-        headerName: "مسافت مبدا از مقصد (KM)",
+        headerName: "مسافت (KM)",
         width: 130,
       },
 
@@ -113,9 +137,28 @@ const MissionListPage = () => {
       {
         field: "actions",
         headerName: "عملیات",
-        width: 140,
+        width: canQuickUpdate ? 300 : 180,
         renderCell: ({ row }) => (
           <>
+            {/* ✅ مسیر مبدأ تا مقصد در برنامه‌ی مسیریاب (ترافیک و مسیرهای جایگزین) */}
+            <NavigateButton
+              variant="icon"
+              label="مسیر مبدأ تا مقصد"
+              target={{ latitude: row.destinationLatitude, longitude: row.destinationLongitude, name: row.destinationLocationName }}
+              from={{ latitude: row.originLatitude, longitude: row.originLongitude }}
+            />
+            {canQuickUpdate && (
+              <AppButton
+                size="small"
+                variant="outlined"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setQuickTarget(row);
+                }}
+                labelKey="به‌روزرسانی سریع"
+              />
+            )}
+
             <AppButton
               size="small"
               onClick={(event) => {
@@ -138,7 +181,7 @@ const MissionListPage = () => {
         ),
       },
     ],
-    [navigate],
+    [navigate, t, canQuickUpdate],
   );
 
   // ✅ عنوان ستون‌ها ترجمه می‌شود (متن فارسی خودش کلید ترجمه است)
@@ -176,6 +219,13 @@ const MissionListPage = () => {
         severity="error"
         onConfirm={handleDeleteConfirm}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <MissionQuickUpdateDialog
+        open={!!quickTarget}
+        mission={quickTarget}
+        onClose={() => setQuickTarget(null)}
+        onSaved={getMissions}
       />
     </>
   );

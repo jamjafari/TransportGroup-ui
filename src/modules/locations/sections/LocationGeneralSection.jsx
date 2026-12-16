@@ -67,7 +67,7 @@ const LocationGeneralSection = ({
             value={values.latitude}
             onChange={onChange}
             error={!!errors?.latitude}
-            helperText={errors?.latitude}
+            helperText={errors?.latitude || (values.latitude === null || values.latitude === undefined || values.latitude === '' ? 'بدون مختصات، مسیریابی برای این مکان ممکن نیست' : undefined)}
           />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>

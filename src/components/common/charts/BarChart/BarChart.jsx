@@ -17,6 +17,8 @@ import {
 import { BarChartPropTypes, BarChartDefaultProps } from './BarChart.types';
 import useChartLabel from '../hooks/useChartLabel';
 import useChartDirection from '../hooks/useChartDirection';
+import { chartTickFormatter, moneyKeys, tooltipFormatter } from '../hooks/chartValueFormat';
+import ChartUnitCaption from '../ChartUnitCaption';
 
 const DEFAULT_COLORS = [
   '#1976d2',
@@ -44,9 +46,14 @@ const BarChart = ({
   legend,
 
   tooltip,
+
+  // مبالغ: محور و راهنما با ضریب واحد پول (پیش‌فرض میلیون تومان) و گرد؛ یا روی هر سری { money: true }
+  money = false,
 }) => {
   const label = useChartLabel();
   const direction = useChartDirection();
+  const keys = useMemo(() => moneyKeys(series, money), [series, money]);
+  const formatter = useMemo(() => tooltipFormatter(keys), [keys]);
 
   const chartData = useMemo(
     () =>
@@ -67,6 +74,8 @@ const BarChart = ({
   );
 
   return (
+    <>
+    {keys.size > 0 && <ChartUnitCaption />}
     <LtrScope width="100%" height={380}>
       <ResponsiveContainer width="100%" height="100%">
         <RechartsBarChart data={chartData}>
@@ -83,11 +92,13 @@ const BarChart = ({
           <YAxis
             tick={{ fontSize: 16, fontWeight: 400 }}
             orientation={direction.yOrientation}
+            tickFormatter={chartTickFormatter(keys.size > 0)}
           />
 
           {tooltip && (
             <Tooltip
               labelFormatter={label}
+              formatter={formatter}
               contentStyle={{ direction: direction.textDirection }}
             />
           )}
@@ -112,6 +123,7 @@ const BarChart = ({
         </RechartsBarChart>
       </ResponsiveContainer>
     </LtrScope>
+    </>
   );
 };
 

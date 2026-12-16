@@ -1,11 +1,14 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 import { AppDataGrid, AttachmentsButton } from "@/components";
 import { ATTACHMENT_OWNER_TYPE } from "@/constants/attachmentTypes";
-import { formatJalaliDate, formatNumber } from "@/utils";
+import { formatJalaliDate, formatScaled, moneyUnit } from "@/utils";
 import { useTranslatedColumns } from "../../../../../hooks";
 import i18n from '@/i18n';
+import { plateColumn } from "@/components/common/plate";
 const FinancialReportTable = ({ rows = [], loading }) => {
+  const { t } = useTranslation();
   const baseColumns = [
     {
       field: "expenseDate",
@@ -14,12 +17,13 @@ const FinancialReportTable = ({ rows = [], loading }) => {
       renderCell: ({ value }) => formatJalaliDate(value),
     },
     { field: "expenseType", headerName: "نوع هزینه", flex: 1 },
-    { field: "vehicleName", headerName: "خودرو", flex: 1 },
+    { ...plateColumn({ field: "vehicleName" }), headerName: "خودرو", flex: 1 },
     {
       field: "amount",
-      headerName: "مبلغ",
+      // ✅ مبلغ با ضریب (مثلاً میلیون تومان)
+      headerName: t("مبلغ ({{unit}})", { unit: moneyUnit() }),
       flex: 1,
-      renderCell: ({ value }) => formatNumber(value),
+      renderCell: ({ value }) => formatScaled(value),
     },
     { field: "description", headerName: "توضیحات", flex: 1 },
     {

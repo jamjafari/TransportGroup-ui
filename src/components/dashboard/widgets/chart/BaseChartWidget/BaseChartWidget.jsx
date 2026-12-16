@@ -20,6 +20,8 @@ const BaseChartWidget = (props) => {
     categories,
 
     series,
+
+    money,
   } = props;
 
   return (
@@ -37,6 +39,7 @@ const BaseChartWidget = (props) => {
           series={series}
 
           height={height}
+          money={money}
           tooltip
           legend
         />

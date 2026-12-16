@@ -30,6 +30,7 @@ const statusMap = {
   Conditional: { color: 'warning', icon: <PendingActionsIcon /> },
   Active: { color: 'success', icon: <CheckCircleIcon /> },
   Inactive: { color: 'default', icon: <HighlightOffIcon /> },
+  OnLeave: { color: 'warning', icon: <PendingActionsIcon /> },
   Running: { color: 'primary', icon: <LocalShippingIcon /> },
   Completed: { color: 'success', icon: <TaskAltIcon /> },
   Mission: { color: 'primary', icon: <LocalShippingIcon /> },
@@ -53,6 +54,9 @@ const statusMap = {
   Mounted: { color: 'success', icon: <CheckCircleIcon /> },
   InStock: { color: 'info', icon: <PendingActionsIcon /> },
   Removed: { color: 'default', icon: <HighlightOffIcon /> },
+  FineUnpaid: { color: 'warning', icon: <PendingActionsIcon /> },
+  FinePaid: { color: 'success', icon: <CheckCircleIcon /> },
+  FineObjected: { color: 'info', icon: <PendingActionsIcon /> },
 };
 
 // ✅ مقدار وضعیت گاهی با حرف اول کوچک می‌آید (مثلاً active در ستون‌های status جدول)،

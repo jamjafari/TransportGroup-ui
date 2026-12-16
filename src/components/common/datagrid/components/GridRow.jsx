@@ -3,6 +3,7 @@ import React, { memo } from 'react';
 import { TableRow, TableCell, Checkbox } from '@mui/material';
 
 import GridCell from './GridCell';
+import { highlightRowSx } from '../../review/highlightRowSx';
 
 const GridRow = ({
   row,
@@ -20,6 +21,9 @@ const GridRow = ({
   onClick,
 
   onDoubleClick,
+
+  // نام رنگ پالت (warning/info/…) برای ردیف برجسته؛ null ⇒ عادی
+  highlight = null,
 }) => {
   return (
     <TableRow
@@ -27,13 +31,8 @@ const GridRow = ({
       selected={selected}
       onClick={() => onClick?.(row)}
       onDoubleClick={() => onDoubleClick?.(row)}
-      sx={{
-        cursor: onClick ? 'pointer' : 'default',
-
-        '&:hover': {
-          backgroundColor: 'action.hover',
-        },
-      }}
+      data-highlight={highlight || undefined}
+      sx={highlightRowSx(highlight, { clickable: !!onClick })}
     >
       {rowSelection && (
         <TableCell

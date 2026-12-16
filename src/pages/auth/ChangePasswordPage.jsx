@@ -15,6 +15,8 @@ import { useAuth } from '@/hooks';
 import toApiError from '@/services/apiError';
 import i18n from '@/i18n';
 import { STRONG_PASSWORD_RULES, isStrongPassword } from '@/validation';
+import CaptchaField from './components/CaptchaField';
+import useCaptcha from './hooks/useCaptcha';
 
 // پیام خطای سرور: هم { message } و هم خطای اعتبارسنجی { errors: { NewPassword: [...] } }
 // (مسیر تغییر اجباری مستقیم از axios می‌آید و پیام‌هایش در errors است، نه message)
@@ -70,6 +72,8 @@ const ChangePasswordPage = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // ✅ تغییر اجباری رمز هم مثل ورود بعد از تلاش ناموفق کد امنیتی می‌خواهد
+  const captcha = useCaptcha();
 
   const handleSubmit = async () => {
     setError('');
@@ -93,6 +97,7 @@ const ChangePasswordPage = () => {
           userName: forcedUsername,
           currentPassword,
           newPassword,
+          ...captcha.payload,
         });
 
         navigate(getPostLoginRedirect(result.user)); // ✅ اصلاح شد (قبلاً '/dashboard' بود)
@@ -116,6 +121,7 @@ const ChangePasswordPage = () => {
       setConfirmPassword('');
     } catch (err) {
       setError(serverErrorText(err));
+      if (isForced && (err?.response?.data?.captchaRequired || captcha.required)) captcha.require();
     } finally {
       setSubmitting(false);
     }
@@ -165,6 +171,16 @@ const ChangePasswordPage = () => {
           />
 
           <PasswordChecklist password={newPassword} confirmPassword={confirmPassword} />
+
+          {isForced && captcha.required && (
+            <CaptchaField
+              image={captcha.image}
+              loading={captcha.loading}
+              value={captcha.answer}
+              onChange={captcha.setAnswer}
+              onRefresh={captcha.refresh}
+            />
+          )}
 
           <Box display="flex" justifyContent="flex-end" gap={2} mt={2}>
             {!isForced && (

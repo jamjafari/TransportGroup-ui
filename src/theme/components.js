@@ -135,6 +135,41 @@ const components = {
       }),
     },
   },
+
+  // ✅ تب‌ها (جداول و نمودارهای داشبورد، دستیار اکسل، دمو و ...): اندازه‌ی پیش‌فرض MUI (۱۴px)
+  // با فونت B Mitra خیلی ریز بود. دو پله بزرگ‌تر (۱۸px، هم‌اندازه‌ی alertTitle) و پررنگ.
+  MuiTab: {
+    styleOverrides: {
+      root: {
+        fontSize: 18,
+
+        fontWeight: 700,
+
+        lineHeight: 1.4,
+
+        textTransform: 'none',
+      },
+    },
+  },
+
+  // دکمه‌های گروهی شبیه تب (وضعیت مأموریت، رفت/برگشت، فیلترها): همان قاعده
+  MuiToggleButton: {
+    styleOverrides: {
+      root: {
+        fontSize: 18,
+
+        fontWeight: 700,
+
+        lineHeight: 1.4,
+
+        textTransform: 'none',
+      },
+
+      sizeSmall: {
+        fontSize: 16,
+      },
+    },
+  },
 };
 
 export default components;

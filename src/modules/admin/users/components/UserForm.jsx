@@ -8,10 +8,12 @@ import { validate, hasErrors } from "@/validation";
 import UserGeneralSection from "../sections/UserGeneralSection";
 import useRoles from "../hooks/useRoles";
 import userSchema from "../schemas/userSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   userName: "",
   fullName: "",
+  mobileNumber: "",
   password: "",
   roleIds: [],
   isActive: true,
@@ -50,6 +52,7 @@ const UserForm = ({
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="users" setFieldValue={setFieldValue} />
           <UserGeneralSection
             values={values}
             errors={errors}

@@ -13,6 +13,7 @@ import useServiceServiceTypes from "../hooks/useServiceServiceTypes";
 import { sanitizeNumericFields } from "@/utils";
 
 import serviceSchema from "../validation/serviceSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   vehicleId: null,
@@ -67,6 +68,7 @@ const ServiceForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="services" setFieldValue={setFieldValue} />
           <ServiceGeneralSection
             values={values}
             errors={errors}

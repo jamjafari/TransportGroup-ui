@@ -17,6 +17,8 @@ import {
 import { AreaChartPropTypes, AreaChartDefaultProps } from './AreaChart.types';
 import useChartLabel from '../hooks/useChartLabel';
 import useChartDirection from '../hooks/useChartDirection';
+import { chartTickFormatter, moneyKeys, tooltipFormatter } from '../hooks/chartValueFormat';
+import ChartUnitCaption from '../ChartUnitCaption';
 
 const DEFAULT_COLORS = [
   '#1976d2',
@@ -44,9 +46,14 @@ const AreaChart = ({
   legend,
 
   tooltip,
+
+  // مبالغ: محور و راهنما با ضریب واحد پول (پیش‌فرض میلیون تومان) و گرد؛ یا روی هر سری { money: true }
+  money = false,
 }) => {
   const label = useChartLabel();
   const direction = useChartDirection();
+  const keys = useMemo(() => moneyKeys(series, money), [series, money]);
+  const formatter = useMemo(() => tooltipFormatter(keys), [keys]);
 
   const chartData = useMemo(
     () =>
@@ -71,6 +78,8 @@ const AreaChart = ({
 
   // console.log('height', height);
   return (
+    <>
+    {keys.size > 0 && <ChartUnitCaption />}
     <LtrScope width="100%" height={380}>
       <ResponsiveContainer width="100%" height="100%">
         <RechartsAreaChart data={chartData}>
@@ -87,11 +96,13 @@ const AreaChart = ({
           <YAxis
             tick={{ fontSize: 16, fontWeight: 400 }}
             orientation={direction.yOrientation}
+            tickFormatter={chartTickFormatter(keys.size > 0)}
           />
 
           {tooltip && (
             <Tooltip
               labelFormatter={label}
+              formatter={formatter}
               contentStyle={{
                 fontSize: 14,
                 fontWeight: 400,
@@ -136,6 +147,7 @@ const AreaChart = ({
         </RechartsAreaChart>
       </ResponsiveContainer>
     </LtrScope>
+    </>
   );
 };
 

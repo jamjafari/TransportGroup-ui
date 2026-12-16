@@ -8,7 +8,7 @@ const ServiceCostByMonthChart = ({ categories, series }) => {
       title="هزینه سرویس ماهانه"
       subtitle="روند هزینه سرویس در طول سال"
     >
-      <LineChart categories={categories} series={series} tooltip legend />
+      <LineChart money categories={categories} series={series} tooltip legend />
     </DashboardCard>
   );
 };

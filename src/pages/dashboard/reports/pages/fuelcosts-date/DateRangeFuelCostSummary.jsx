@@ -2,7 +2,7 @@ import { Paper, Stack, Typography } from '@mui/material';
 
 import { DashboardGrid, DashboardColumn, KpiCard } from '@/components';
 import useDateRangeFuelCostSummary from './hooks/useDateRangeFuelCostSummary';
-import { formatNumber } from '@/utils';
+import { formatMoney, formatNumber } from '@/utils';
 const DateRangeFuelCostSummary = () => {
   const { summary = {} } = useDateRangeFuelCostSummary();
   // console.log('data summary in daterange:', data);
@@ -20,7 +20,7 @@ const DateRangeFuelCostSummary = () => {
     {
       title: 'کل پرداختی‌های سوخت',
 
-      value: formatNumber(summary?.totalFuelCost ?? 0),
+      value: formatMoney(summary?.totalFuelCost ?? 0),
 
       color: 'warning',
 
@@ -40,7 +40,7 @@ const DateRangeFuelCostSummary = () => {
     {
       title: 'میانگین هزینه سوخت در هر ماه',
 
-      value: formatNumber(summary?.averageCost ?? 0),
+      value: formatMoney(summary?.averageCost ?? 0),
 
       color: 'secondary',
 

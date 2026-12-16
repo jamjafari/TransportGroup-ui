@@ -14,6 +14,7 @@ export const statusLabels = {
   Conditional: 'مشروط',
   Active: 'فعال',
   Inactive: 'غیرفعال',
+  OnLeave: 'در مرخصی',
   Running: 'در حال انجام',
   Completed: 'تکمیل شده',
   Mission: 'در مأموریت',
@@ -39,6 +40,10 @@ export const statusLabels = {
   Mounted: 'نصب‌شده روی خودرو',
   InStock: 'در انبار',
   Removed: 'خارج‌شده از خودرو',
+  // جرایم رانندگی («معوق» و «لغو شده» از کلیدهای عمومی بالا)
+  FineUnpaid: 'پرداخت‌نشده',
+  FinePaid: 'پرداخت‌شده',
+  FineObjected: 'اعتراض‌شده',
 };
 
 // برای کد قدیمی که مستقیماً به متن فارسی نیاز دارد (مثلاً خروجی PDF/Excel)

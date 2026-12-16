@@ -10,11 +10,18 @@ import {
   hasAllPermissions,
 } from '@/core/auth';
 import { refreshSession } from '@/core/http';
+import { clearPlateColors } from '@/components/common/plate/plateColorStore';
+
+import useIdleLogout from './useIdleLogout';
+import IdleWarningDialog from './IdleWarningDialog';
+
+const DEFAULT_IDLE_MINUTES = 30;
 
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [idleMinutes, setIdleMinutes] = useState(DEFAULT_IDLE_MINUTES);
 
   // ✅ Access Token فقط در حافظه؛ Refresh Token را سرور در کوکی HttpOnly گذاشته است
   const applySession = useCallback((result) => {
@@ -23,6 +30,8 @@ const AuthProvider = ({ children }) => {
     const decoded = decodeToken(result.accessToken);
     setToken(result.accessToken);
     setUser(decoded);
+    // ✅ مدت بی‌فعالیتی مجاز از سرور (UserSessionOptions)
+    if (result.idleTimeoutMinutes > 0) setIdleMinutes(result.idleTimeoutMinutes);
 
     return decoded; // ✅ اضافه شد
   }, []);
@@ -64,6 +73,7 @@ const AuthProvider = ({ children }) => {
     }
 
     tokenManager.clear();
+    clearPlateColors(); // ✅ رنگ پلاک‌های سازمان قبلی برای کاربر بعدی نمی‌ماند
     setToken(null);
     setUser(null);
   }, []);
@@ -85,6 +95,29 @@ const AuthProvider = ({ children }) => {
     restoreUser();
   }, [restoreUser]);
 
+  // ✅ خروج خودکار بعد از بی‌فعالیتی؛ پیام دلیل خروج در صفحه‌ی ورود نمایش داده می‌شود
+  const handleIdle = useCallback(async () => {
+    try {
+      sessionStorage.setItem('tg_logout_reason', 'idle');
+    } catch {
+      /* ignore */
+    }
+    await logout();
+    window.location.assign('/login');
+  }, [logout]);
+
+  // ✅ کاربر فعال است: نشست سمت سرور (انقضای لغزان) تمدید شود
+  const keepAlive = useCallback(() => {
+    refreshSession().then(applySession).catch(() => {});
+  }, [applySession]);
+
+  const { remainingMs, stayActive } = useIdleLogout({
+    enabled: !!token,
+    timeoutMinutes: idleMinutes,
+    onIdle: handleIdle,
+    onActive: keepAlive,
+  });
+
   const value = useMemo(
     () => ({
       user,
@@ -102,7 +135,12 @@ const AuthProvider = ({ children }) => {
     [user, token, loading, login, logout, restoreUser, forceChangePassword],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      <IdleWarningDialog remainingMs={remainingMs} onStay={stayActive} onLogout={handleIdle} />
+    </AuthContext.Provider>
+  );
 };
 
 export default AuthProvider;

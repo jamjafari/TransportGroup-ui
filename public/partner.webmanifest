@@ -1,0 +1,44 @@
+{
+  "id": "/partner/app",
+  "name": "باتورو — اپ بازاریاب",
+  "short_name": "باتورو بازاریاب",
+  "description": "داشبورد بازاریاب، پیام با پشتیبانی پلتفرم و با مشتریان",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/partner/app",
+  "scope": "/partner",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F7FA",
+  "theme_color": "#1565C0",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "داشبورد",
+      "url": "/partner/app"
+    },
+    {
+      "name": "پیام‌ها",
+      "url": "/partner/app/messages"
+    }
+  ]
+}

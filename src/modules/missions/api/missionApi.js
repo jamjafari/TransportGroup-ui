@@ -44,6 +44,23 @@ export const updateMission = async (mission) => {
   return response;
 };
 
+// خودروها و راننده‌های درگیر مأموریت دیگر در بازه‌ی [from, to] (yyyy-mm-dd) — فیلتر انتخاب فرم مأموریت
+export const getMissionAvailability = async ({ from, to, excludeMissionId }) =>
+  apiClient.get(`${BASE_URL}/availability`, {
+    params: { from, ...(to ? { to } : null), ...(excludeMissionId ? { excludeMissionId } : null) },
+  });
+
+// مأموریت‌های باز (برنامه‌ریزی‌شده، در حال انجام، در انتظار) — نوار بالا و داشبورد
+export const getOpenMissions = async () => apiClient.get(`${BASE_URL}/open`);
+
+// به‌روزرسانی سریع: وضعیت و اطلاعات بازگشت/پایان
+export const updateMissionProgress = async (id, progress) =>
+  apiClient.patch(`${BASE_URL}/${id}/progress`, progress);
+
+// بعد از هر تغییر سریع، نوار بالا و کارت داشبورد هم‌زمان به‌روز شوند
+export const MISSIONS_CHANGED_EVENT = 'missions:changed';
+export const notifyMissionsChanged = () => window.dispatchEvent(new Event(MISSIONS_CHANGED_EVENT));
+
 export const deleteMission = async (id) => {
   const response = await apiClient.delete(`${BASE_URL}/${id}`);
 

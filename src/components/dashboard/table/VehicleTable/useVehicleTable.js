@@ -1,13 +1,16 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import DashboardRepository from "../../../../repositories/dashboard/dashboard.repository";
 
 import useDashboardWidget from "@/pages/dashboard/hooks/useDashboardWidget";
 import useDashboardSearch from "@/pages/dashboard/hooks/useDashboardSearch";
 import { useTranslatedColumns } from "../../../../hooks";
-import { formatNumber } from '@/utils';
+import { formatScaled, moneyUnit } from '@/utils';
+import { plateColumn } from "@/components/common/plate";
 const useVehicleTable = () => {
   const { filters } = useDashboardSearch();
+  const { t } = useTranslation();
 
   const widget = useDashboardWidget({
     title: "وضعیت خودروها",
@@ -17,7 +20,7 @@ const useVehicleTable = () => {
 
   const baseColumns = useMemo(
     () => [
-      { field: "plateNumber", headerName: "پلاک", flex: 1 },
+      plateColumn({ field: "plateNumber", headerName: "پلاک", flex: 1 }),
       {
         field: "currentKM",
         headerName: "کیلومتر جاری",
@@ -32,7 +35,7 @@ const useVehicleTable = () => {
       },
       {
         field: "fuelPer100Km",
-        headerName: "مصرف سوخت (لیتر/۱۰۰کیلومتر)",
+        headerName: "مصرف سوخت (لیتر در ۱۰۰ کیلومتر)",
         flex: 1,
         align: "right",
         renderCell: ({ value }) => (value != null ? value.toFixed(2) : "—"),
@@ -45,10 +48,11 @@ const useVehicleTable = () => {
       },
       {
         field: "totalCost",
-        headerName: "هزینه کل",
+        // ✅ مبلغ با ضریب (مثلاً میلیون تومان)؛ عنوان همین‌جا ترجمه می‌شود چون واحد متغیر است
+        headerName: t("هزینه کل ({{unit}})", { unit: moneyUnit() }),
         flex: 1,
         align: "right",
-        renderCell: ({ value }) => formatNumber(value ?? 0),
+        renderCell: ({ value }) => formatScaled(value ?? 0),
       },
       {
         field: "status",
@@ -57,7 +61,7 @@ const useVehicleTable = () => {
         align: "right",
       },
     ],
-    [],
+    [t],
   );
   const columns = useTranslatedColumns(baseColumns);
 

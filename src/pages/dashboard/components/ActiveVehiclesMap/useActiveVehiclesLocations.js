@@ -10,23 +10,29 @@ const unwrap = (response) => {
   return response.data;
 };
 
-const useActiveVehiclesLocations = () => {
+const defaultLoader = () => apiClient.get('/missions/active-locations');
+
+// loader: منبع داده (داشبورد: مجوز گزارش؛ اپ دیسپچ: /dispatch/active-locations با مجوز Dispatch.View)
+const useActiveVehiclesLocations = (loader = defaultLoader) => {
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(false);
+  // زمان دریافت داده: مبنای محاسبه‌ی میانگین و سرعت لحظه‌ای (نه زمان رندر)
+  const [loadedAt, setLoadedAt] = useState(null);
 
   const getLocations = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await apiClient.get('/missions/active-locations');
+      const response = await loader();
       const data = unwrap(response);
       setLocations(data);
+      setLoadedAt(Date.now());
       return data;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [loader]);
 
-  return { locations, loading, getLocations };
+  return { locations, loadedAt, loading, getLocations };
 };
 
 export default useActiveVehiclesLocations;

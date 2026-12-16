@@ -124,6 +124,7 @@ const BatoroLogo = ({ collapsed = false }) => {
       sx={{
         justifyContent: 'center',
         alignItems: 'center',
+        flexShrink: 0,
         gap: 1.5,
         px: 1,
         textDecoration: 'none',

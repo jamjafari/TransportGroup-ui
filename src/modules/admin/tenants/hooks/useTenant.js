@@ -76,6 +76,11 @@ const useTenant = () => {
     [setLoading],
   );
 
+  const startTrial = useCallback(async (id) => {
+    const response = await tenantApi.startTenantTrial(id);
+    return unwrap(response);
+  }, []);
+
   const deleteTenant = useCallback(
     async (id) => {
       try {
@@ -135,6 +140,7 @@ const useTenant = () => {
     updateTenant,
     deleteTenant,
     setTenantStatus,
+    startTrial,
     createTenantAdmin, // ✅ این خط رو هم چک کنید حتماً به return اضافه شده باشه
     admins,
     getTenantAdmins,

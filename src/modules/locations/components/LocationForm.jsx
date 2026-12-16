@@ -9,6 +9,7 @@ import LocationGeneralSection from "../sections/LocationGeneralSection";
 import { sanitizeNumericFields } from "@/utils";
 
 import locationSchema from "../validation/locationSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   name: "",
@@ -16,7 +17,7 @@ const defaultValues = {
   address: "",
   latitude: "",
   longitude: "",
-  desctiption: "",
+  description: "",
 };
 
 const LocationForm = ({ initialValues = defaultValues, onSubmit }) => {
@@ -45,6 +46,7 @@ const LocationForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="locations" setFieldValue={setFieldValue} />
           <LocationGeneralSection
             values={values}
             errors={errors}

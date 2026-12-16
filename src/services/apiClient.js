@@ -52,7 +52,8 @@ const request = async (method, url, { params, data, config = {} } = {}) => {
       success: false,
       errors,
       data: null,
-      extra: { fieldErrors },
+      // status = 0 یعنی پاسخ سرور نبود (قطع شبکه)؛ بالاتر یعنی خطای HTTP مشخص
+      extra: { fieldErrors, status: error.response?.status ?? 0 },
     });
   }
 };

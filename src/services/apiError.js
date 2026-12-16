@@ -12,6 +12,8 @@ const toApiError = (response, fallbackMessage) => {
 
   error.errors = errors.length ? errors : [fallback];
   error.fieldErrors = response?.extra?.fieldErrors ?? {};
+  // 0 = بدون پاسخ سرور (قطع شبکه)؛ برای صف آفلاین مهم است
+  error.status = response?.extra?.status ?? 0;
 
   return error;
 };

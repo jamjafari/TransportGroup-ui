@@ -41,6 +41,57 @@ class DashboardRepository extends BaseRepository {
   };
 
   // =========================================================
+  // Traffic fines
+  // =========================================================
+
+  getTrafficFines = async (filters = {}) => {
+    const data = await this.service.getTrafficFines();
+
+    return dashboardSearchFilter(data, filters, ['vehicleId', 'driverId', 'dateRange'], {
+      dateField: 'violationDate',
+    });
+  };
+
+  // جرایم پرداخت‌نشده/اعتراض‌شده؛ معوق‌ها اول، سپس قدیمی‌ترین مهلت
+  getOpenTrafficFines = async (filters = {}) => {
+    const fines = await this.getTrafficFines(filters);
+    const OPEN = [1, 3]; // Unpaid, Objected
+    const dueTime = (f) => (f.dueDate ? new Date(f.dueDate).getTime() : Number.MAX_SAFE_INTEGER);
+
+    return fines
+      .filter((f) => OPEN.includes(f.status))
+      .sort((a, b) => Number(b.isOverdue) - Number(a.isOverdue) || dueTime(a) - dueTime(b));
+  };
+
+  // مبلغ جرایم ۱۲ ماه اخیر در تقویم فعال (ابطال‌شده‌ها حساب نمی‌شوند)
+  getTrafficFineTrend = async (filters = {}) => {
+    const fines = await this.getTrafficFines(filters);
+    const result = getRollingJalaliMonths(12).map((item) => ({
+      year: item.year,
+      month: item.month,
+      monthName: item.monthName,
+      amount: 0,
+      count: 0,
+    }));
+    const indexByKey = new Map(result.map((item, index) => [`${item.year}-${item.month}`, index]));
+
+    fines.forEach((fine) => {
+      if (fine.status === 4 || !fine.violationDate) return; // Cancelled
+      const date = new Date(fine.violationDate);
+      if (Number.isNaN(date.getTime())) return;
+
+      const { year, month } = getJalaliYearMonth(date);
+      const index = indexByKey.get(`${year}-${month}`);
+      if (index === undefined) return;
+
+      result[index].amount += Number(fine.amount) || 0;
+      result[index].count += 1;
+    });
+
+    return result;
+  };
+
+  // =========================================================
   // Fuel
   // =========================================================
 

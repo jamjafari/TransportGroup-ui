@@ -111,8 +111,8 @@ const DocumentAssistantDialog = ({ open, onClose }) => {
 
   const def = typeDefs?.find((d) => d.key === docType);
   const sections = useMemo(
-    () => sectionsFor(docType, values).filter((s) => canUseSection(can, s)),
-    [docType, values, can],
+    () => sectionsFor(docType, values).filter((s) => canUseSection(can, s, tenant)),
+    [docType, values, can, tenant],
   );
   const allSectionsForType = sectionsFor(docType, values);
   const section = useMemo(
@@ -186,7 +186,7 @@ const DocumentAssistantDialog = ({ open, onClose }) => {
       cloudError: cloudFailed ? cloudFailureMessage(analysis.data.cloud?.reason, t) : null,
     });
 
-    loadRecords(sectionsFor(type, nextValues).find((s) => canUseSection(can, s)));
+    loadRecords(sectionsFor(type, nextValues).find((s) => canUseSection(can, s, tenant)));
   };
 
   const handleFile = (picked) => {
@@ -210,9 +210,9 @@ const DocumentAssistantDialog = ({ open, onClose }) => {
       const typeDef = typeDefs?.find((d) => d.key === type);
       const nextValues = valuesFor(typeDef, result, values);
       patch({ docType: type, values: nextValues, recordToggles: {} });
-      loadRecords(sectionsFor(type, nextValues).find((s) => canUseSection(can, s)));
+      loadRecords(sectionsFor(type, nextValues).find((s) => canUseSection(can, s, tenant)));
     },
-    [typeDefs, result, values, patch, loadRecords, can],
+    [typeDefs, result, values, patch, loadRecords, can, tenant],
   );
 
   const setValue = useCallback(
@@ -405,7 +405,53 @@ const DocumentAssistantDialog = ({ open, onClose }) => {
     };
   };
 
+  // بارنامه: خودرو از روی پلاک، مبالغ به تومان، وزن به کیلوگرم
+  const waybillPrefill = async () => {
+    const vehicle = values.plate ? await findVehicleFor(matchInput) : null;
+    const text = (key) => toFeedback('text', values[key]) ?? '';
+    const number = (key) => {
+      const raw = toFeedback('count', values[key]);
+      return raw ? String(Number(String(raw).replace(/[^\d.]/g, '')) || '') : '';
+    };
+    return {
+      prefill: {
+        waybillNumber: toFeedback('identifier', values.waybillNumber) ?? '',
+        serial: text('serial'),
+        issueDate: dateOf('issueDate'),
+        carrierCompany: text('carrierCompany'),
+        senderName: text('senderName'),
+        senderPhone: toFeedback('identifier', values.senderPhone) ?? '',
+        receiverName: text('receiverName'),
+        receiverPhone: toFeedback('identifier', values.receiverPhone) ?? '',
+        origin: text('origin'),
+        destination: text('destination'),
+        cargoType: text('cargoType'),
+        packageCount: number('packageCount'),
+        packagingType: text('packagingType'),
+        weightKg: number('weightKg'),
+        declaredValue: amountInToman('declaredValue'),
+        freightAmount: amountInToman('freightAmount'),
+        vehicleId: vehicle?.id ?? null,
+        driverId: null,
+        missionId: null,
+        status: 'Issued',
+        deliveredAt: null,
+        notes: '',
+      },
+      vehicleMissing: !vehicle,
+    };
+  };
+
   const CREATE_TARGETS = {
+    waybills: {
+      types: ['waybill'],
+      permission: 'Waybill.Create',
+      path: '/waybills/create',
+      prefill: waybillPrefill,
+      button: 'ثبت بارنامه‌ی جدید',
+      notFound: 'این بارنامه در برنامه ثبت نشده است. از روی این سند بارنامه‌ی جدید ثبت کنید، یا اگر ثبت شده آن را از فهرست زیر انتخاب کنید.',
+      exists: 'این بارنامه قبلاً ثبت شده است ({{reason}}): {{record}}. سند به همین بارنامه پیوست می‌شود.',
+    },
     vehicles: {
       types: VEHICLE_DOCUMENT_TYPES,
       permission: 'Vehicle.Create',

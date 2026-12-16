@@ -1,4 +1,5 @@
 import { apiClient } from '@/services';
+import { speechForm, SPEECH_TIMEOUT_MS } from '@/modules/messaging/api/messagingApi';
 
 /*
 |--------------------------------------------------------------------------
@@ -49,3 +50,7 @@ export const deleteExpense = async (id) => {
 
   return response;
 };
+
+// گفتار به متن برای ورود ریز فاکتور با صدا (سرویس گفتار سرور؛ در نبود آن تشخیص گفتار مرورگر)
+export const transcribeExpenseSpeech = (blob, language = 'fa') =>
+  apiClient.post(`${BASE_URL}/speech/transcribe`, speechForm(blob, language), { config: { timeout: SPEECH_TIMEOUT_MS } });

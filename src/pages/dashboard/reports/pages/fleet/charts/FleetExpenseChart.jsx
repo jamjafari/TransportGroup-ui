@@ -17,7 +17,7 @@ const FleetExpenseChart = ({
         {t('توزیع هزینه‌ها')}
       </Typography>
 
-      <BarChart
+      <BarChart money
         categories={data.categories}
         series={data.series}
         tooltip

@@ -17,7 +17,7 @@ const FinancialExpenseChart = ({
         {t('وضعیت هزینه ها')}
       </Typography>
 
-      <PieChart labels={data.labels} series={data.series} tooltip legend />
+      <PieChart money labels={data.labels} series={data.series} tooltip legend />
     </Paper>
   );
 };

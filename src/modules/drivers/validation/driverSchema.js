@@ -1,7 +1,7 @@
 import { required, minLength, maxLength } from '@/validation';
 
 export const driverSchema = {
-  firstName: [required('نام راننده الزامی است')],
+  firstName: [required('نام الزامی است')],
 
   lastName: [required('نام خانوادگی الزامی است')],
 

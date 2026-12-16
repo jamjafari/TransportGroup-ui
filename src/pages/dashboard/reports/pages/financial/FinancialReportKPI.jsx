@@ -2,7 +2,7 @@ import React, { memo } from "react";
 
 import { DashboardGrid, DashboardColumn, KpiCard } from "@/components";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from '@/utils';
+import { formatMoney } from '@/utils';
 
 const FinancialReportKPI = ({ kpi = {} }) => {
   const { t } = useTranslation();
@@ -10,7 +10,7 @@ const FinancialReportKPI = ({ kpi = {} }) => {
     {
       title: "میانگین هزینه برای هر خودرو",
 
-      value: formatNumber(kpi.costPerVehicle ?? 0),
+      value: formatMoney(kpi.costPerVehicle ?? 0),
 
       color: "primary",
 
@@ -20,7 +20,7 @@ const FinancialReportKPI = ({ kpi = {} }) => {
     {
       title: "میانگین هزینه ماهانه",
 
-      value: formatNumber(kpi.monthlyAverage ?? 0),
+      value: formatMoney(kpi.monthlyAverage ?? 0),
 
       color: "info",
 

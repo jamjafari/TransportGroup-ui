@@ -93,7 +93,7 @@ const TireGeneralSection = ({ values, errors, onChange, setFieldValue }) => {
           <AppSwitch
             label="تایر فعال است"
             name="isActive"
-            checked={values.isActive}
+            checked={!!values.isActive}
             onChange={(event) =>
               setFieldValue('isActive', event.target.checked)
             }

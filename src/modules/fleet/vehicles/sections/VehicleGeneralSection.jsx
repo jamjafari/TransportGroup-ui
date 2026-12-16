@@ -9,6 +9,7 @@ import {
   AppTextField,
   AppPlateNumberField,
 } from '@/components';
+import { IranPlate, plateColorOptions } from '@/components/common/plate';
 
 import { vehicleStatusOptions } from '../constants';
 
@@ -26,6 +27,27 @@ const VehicleGeneralSection = ({ values, errors, onChange, setFieldValue }) => {
             helperText={errors?.plateNumber}
           />
         </Grid>
+
+        <Grid size={{ xs: 12, md: 6 }}>
+          <AppSelectform
+            fullWidth
+            required
+            label="رنگ پلاک (نوع کاربری)"
+            name="plateColor"
+            value={values.plateColor ?? 1}
+            options={plateColorOptions}
+            onChange={(value) => setFieldValue('plateColor', Number(value))}
+            error={!!errors?.plateColor}
+            helperText={errors?.plateColor}
+          />
+        </Grid>
+
+        {/* پیش‌نمایش زنده‌ی پلاک با همان شکل جدول‌ها و گزارش‌ها */}
+        {values.plateNumber && (
+          <Grid size={12}>
+            <IranPlate value={values.plateNumber} color={values.plateColor ?? 1} size="large" />
+          </Grid>
+        )}
 
         <Grid size={{ xs: 12, md: 6 }}>
           <AppTextField

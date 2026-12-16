@@ -26,7 +26,7 @@ const useLatestActivitiesTable = () => {
       {
         field: "action",
         headerName: "نوع عملیات",
-        width: 100,
+        width: 160,
         renderCell: ({ value }) => ACTION_LABELS[value] ?? value,
       },
       { field: "activity", headerName: "فعالیت", width: 280 },
@@ -34,13 +34,13 @@ const useLatestActivitiesTable = () => {
       {
         field: "date",
         headerName: "تاریخ",
-        width: 100,
+        width: 120,
         renderCell: ({ value }) => formatJalaliDate(value),
       },
       {
         field: "time",
         headerName: "ساعت",
-        width: 100,
+        width: 120,
         renderCell: ({ row }) =>
           row.date
             ? new Date(row.date).toLocaleTimeString("fa-IR", {

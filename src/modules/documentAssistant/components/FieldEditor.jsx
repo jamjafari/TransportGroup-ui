@@ -12,8 +12,8 @@ import { fromAssistant, sameEditorValue } from '../utils/fieldValues';
 // تقویم داخل دیالوگ شناور باشد (مثل فرم درخواست خودرو)، نه داخل ناحیه‌ی اسکرول
 const CALENDAR_IN_DIALOG = { portal: true, zIndex: 1400 };
 
-const NUMERIC_KINDS = new Set(['amount', 'year', 'count']);
-const LTR_KINDS = new Set(['identifier', 'vin', 'national_id', 'amount', 'year', 'count']);
+const NUMERIC_KINDS = new Set(['amount', 'year', 'count', 'weight']);
+const LTR_KINDS = new Set(['identifier', 'vin', 'national_id', 'amount', 'year', 'count', 'weight']);
 
 // ✅ یک فیلد سند در فرم بازبینی: مقدار پیشنهادی دستیار، قابل اصلاح.
 // فیلدی که دستیار درباره‌اش مطمئن نیست (needsReview) تا وقتی کاربر دست نزده با رنگ هشدار

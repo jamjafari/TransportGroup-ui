@@ -8,6 +8,7 @@ import { sanitizeNumericFields } from "@/utils";
 import TireGeneralSection from "../sections/TireGeneralSection";
 
 import tireSchema from "../validation/tireSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   brand: "",
@@ -42,6 +43,7 @@ const TireForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="tires" setFieldValue={setFieldValue} />
           <TireGeneralSection
             values={values}
             errors={errors}

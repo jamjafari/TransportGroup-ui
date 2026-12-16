@@ -13,6 +13,7 @@ import useInsuranceVendors from "../hooks/useInsuranceVendors";
 import { sanitizeNumericFields } from "@/utils";
 
 import insuranceSchema from "../validation/insuranceSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   vehicleId: null,
@@ -71,6 +72,7 @@ const InsuranceForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="insurances" setFieldValue={setFieldValue} />
           <InsuranceGeneralSection
             values={values}
             errors={errors}

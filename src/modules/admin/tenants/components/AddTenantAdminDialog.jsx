@@ -15,6 +15,7 @@ const AddTenantAdminDialog = ({ open, tenant, onClose }) => {
 
   const [userName, setUserName] = useState("");
   const [fullName, setFullName] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -29,9 +30,10 @@ const AddTenantAdminDialog = ({ open, tenant, onClose }) => {
     setError("");
 
     try {
-      await createTenantAdmin(tenant.id, { userName, fullName, password });
+      await createTenantAdmin(tenant.id, { userName, fullName, password, mobileNumber });
       setUserName("");
       setFullName("");
+      setMobileNumber("");
       setPassword("");
       onClose();
     } catch (err) {
@@ -74,6 +76,15 @@ const AddTenantAdminDialog = ({ open, tenant, onClose }) => {
           label="نام و نام‌خانوادگی"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
+        />
+
+        <AppTextField
+          fullWidth
+          label="موبایل مدیر (برای پیامک بازنشانی رمز)"
+          value={mobileNumber}
+          onChange={(e) => setMobileNumber(e.target.value)}
+          helperText={t("نمونه: 09121234567 — اختیاری")}
+          slotProps={{ htmlInput: { dir: "ltr", inputMode: "tel", maxLength: 20 } }}
         />
 
         <AppTextField

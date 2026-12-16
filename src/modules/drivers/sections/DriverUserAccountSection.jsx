@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Alert, Stack, Typography } from "@mui/material";
@@ -8,6 +8,7 @@ import { AppTextField, AppButton, AppCard } from "@/components";
 import * as driverApi from "../api/driverApi";
 import toApiError from '@/services/apiError';
 import i18n from '@/i18n';
+import { toLatinDigits, validateDriverAccount } from '../validation/driverAccount';
 
 const DriverUserAccountSection = ({ driverId, hasUserAccount }) => {
   const { t } = useTranslation();
@@ -15,11 +16,15 @@ const DriverUserAccountSection = ({ driverId, hasUserAccount }) => {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
 
   const handleSubmit = async () => {
-    if (!userName || password.length < 6) {
-      setError(t("نام کاربری الزامی و رمز عبور باید حداقل ۶ کاراکتر باشد"));
+    const found = validateDriverAccount({ userName, password });
+    setFieldErrors(found);
+    setSuccess(false);
+    if (Object.keys(found).length) {
+      setError(t("حساب ساخته نشد؛ مورد مشخص‌شده زیر فیلد را اصلاح کنید."));
       return;
     }
 
@@ -40,7 +45,14 @@ const DriverUserAccountSection = ({ driverId, hasUserAccount }) => {
       setUserName("");
       setPassword("");
     } catch (err) {
-      setError(err.message);
+      // پیام سرور (مثلاً «این نام کاربری قبلاً استفاده شده است») زیر همان فیلد هم نشان داده می‌شود
+      const server = err.fieldErrors ?? {};
+      const taken = /نام کاربری|username/i.test(err.message) && !server.password;
+      setFieldErrors({
+        userName: server.userName ?? (taken ? err.message : undefined),
+        password: server.password,
+      });
+      setError(err.errors?.length > 1 ? err.errors.join(' ') : err.message);
     } finally {
       setSubmitting(false);
     }
@@ -79,7 +91,10 @@ const DriverUserAccountSection = ({ driverId, hasUserAccount }) => {
           fullWidth
           label="نام کاربری"
           value={userName}
-          onChange={(e) => setUserName(e.target.value)}
+          error={!!fieldErrors.userName}
+          helperText={fieldErrors.userName || "حروف و رقم انگلیسی، مثلاً reza.mohammadi"}
+          inputProps={{ dir: "ltr", autoComplete: "off" }}
+          onChange={(e) => { setUserName(toLatinDigits(e.target.value.trim())); setFieldErrors((f) => ({ ...f, userName: undefined })); }}
         />
 
         <AppTextField
@@ -87,7 +102,10 @@ const DriverUserAccountSection = ({ driverId, hasUserAccount }) => {
           type="password"
           label="رمز عبور اولیه"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          error={!!fieldErrors.password}
+          helperText={fieldErrors.password || "حداقل ۶ کاراکتر با حروف، رقم و علامت انگلیسی. راننده در اولین ورود باید آن را به رمزی با حداقل ۸ کاراکتر شامل حرف، رقم و علامت تغییر دهد."}
+          inputProps={{ dir: "ltr", autoComplete: "new-password" }}
+          onChange={(e) => { setPassword(toLatinDigits(e.target.value)); setFieldErrors((f) => ({ ...f, password: undefined })); }}
         />
 
         <AppButton

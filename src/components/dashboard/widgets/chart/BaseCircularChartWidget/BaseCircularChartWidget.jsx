@@ -17,6 +17,8 @@ const BaseCircularChartWidget = ({
   chartComponent: Chart,
 
   data,
+
+  money,
 }) => {
   return (
     <ChartCard
@@ -31,6 +33,8 @@ const BaseCircularChartWidget = ({
           data={data}
 
           height={height}
+
+          money={money}
         />
       }
     />

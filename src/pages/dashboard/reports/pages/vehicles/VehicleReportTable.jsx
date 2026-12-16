@@ -8,12 +8,13 @@ import { vehicleStatusChipKey } from "@/modules/fleet/vehicles/constants";
 import { ATTACHMENT_OWNER_TYPE } from "@/constants/attachmentTypes";
 import { useTranslatedColumns } from "../../../../../hooks";
 import i18n from '@/i18n';
+import { plateColumn } from "@/components/common/plate";
 const VehicleReportTable = () => {
   const { data, loading } = useVehicleReport();
 
   const baseColumns = [
     { field: "vehicleName", headerName: "خودرو", flex: 1 },
-    { field: "plateNumber", headerName: "شماره پلاک", flex: 1 },
+    plateColumn({ field: "plateNumber", headerName: "شماره پلاک", flex: 1 }),
     {
       field: "currentDriver",
       headerName: "راننده فعلی",

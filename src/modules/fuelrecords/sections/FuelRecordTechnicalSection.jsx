@@ -105,7 +105,7 @@ const FuelRecordTechnicalSection = ({
           <AppSwitch
             label="آیا باک پر شده است؟"
             name="fullTank"
-            checked={values.fullTank}
+            checked={!!values.fullTank}
             onChange={(event) =>
               setFieldValue('fullTank', event.target.checked)
             }

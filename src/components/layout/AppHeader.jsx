@@ -16,6 +16,13 @@ import { useTranslation } from 'react-i18next';
 import UserMenu from './UserMenu';
 import ThemeModeToggle from './ThemeModeToggle';
 import LanguageToggle from './LanguageToggle';
+import { HelpButton } from '@/modules/help';
+import OpenMissionsHeaderButton from '@/modules/missions/components/OpenMissionsHeaderButton';
+import RotationHeaderButton from '@/modules/rotation/components/RotationHeaderButton';
+import DriverMessagesHeaderButton from '@/modules/dispatch/components/DriverMessagesHeaderButton';
+import WebsiteRequestsHeaderButton from '@/modules/admin/sales/leads/components/WebsiteRequestsHeaderButton';
+import SmsCreditAlertHeaderButton from '@/modules/admin/sms/SmsCreditAlertHeaderButton';
+import { COMMERCIAL_ENABLED } from '@/config/features';
 import { useTenantContext } from '@/context/tenant';
 import { AppAvatar } from '@/components';
 import { getFileUrl } from '@/utils';
@@ -80,6 +87,17 @@ function AppHeader({ sidebarOpen, onToggleSidebar }) {
             </Typography>
           </Box>
         )}
+
+        {COMMERCIAL_ENABLED && <SmsCreditAlertHeaderButton />}
+        {COMMERCIAL_ENABLED && <WebsiteRequestsHeaderButton />}
+
+        <DriverMessagesHeaderButton />
+
+        <RotationHeaderButton />
+
+        <OpenMissionsHeaderButton />
+
+        <HelpButton />
 
         <LanguageToggle />
 

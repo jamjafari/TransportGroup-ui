@@ -19,6 +19,7 @@ import {
   accidentStatusOptions,
   accidentStatusChipKey,
 } from "../constants";
+import { plateColumn } from "@/components/common/plate";
 
 const AccidentListPage = () => {
   const { t } = useTranslation();
@@ -44,7 +45,7 @@ const AccidentListPage = () => {
 
   const baseColumns = useMemo(
     () => [
-      { field: "plateNumber", headerName: "خودرو", width: 130 },
+      plateColumn({ field: "plateNumber", headerName: "خودرو", width: 160 }),
       { field: "driverName", headerName: "راننده", width: 150 },
       {
         field: "accidentDate",

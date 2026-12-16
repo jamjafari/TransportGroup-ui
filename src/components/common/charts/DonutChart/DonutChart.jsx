@@ -18,6 +18,8 @@ import {
 } from './DonutChart.types';
 import useChartLabel from '../hooks/useChartLabel';
 import useChartDirection from '../hooks/useChartDirection';
+import { formatChartValue } from '../hooks/chartValueFormat';
+import ChartUnitCaption from '../ChartUnitCaption';
 
 const COLORS = [
   '#1976d2',
@@ -45,6 +47,9 @@ const DonutChart = ({
   legend,
 
   tooltip,
+
+  // مبالغ: راهنما با ضریب و نام واحد پول، گرد
+  money = false,
 }) => {
   const label = useChartLabel();
   const direction = useChartDirection();
@@ -56,6 +61,8 @@ const DonutChart = ({
   }));
 
   return (
+    <>
+    {money && <ChartUnitCaption />}
     <LtrScope width="100%" height={380}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
@@ -86,7 +93,10 @@ const DonutChart = ({
           </Pie>
 
           {tooltip && (
-            <Tooltip contentStyle={{ direction: direction.textDirection }} />
+            <Tooltip
+              contentStyle={{ direction: direction.textDirection }}
+              formatter={(value, name) => [formatChartValue(value, money), name]}
+            />
           )}
 
           {legend && (
@@ -95,6 +105,7 @@ const DonutChart = ({
         </PieChart>
       </ResponsiveContainer>
     </LtrScope>
+    </>
   );
 };
 

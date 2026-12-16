@@ -8,6 +8,7 @@ import ExpenseGeneralSection from "../sections/ExpenseGeneralSection";
 //import ExpenseTechnicalSection from '../sections/ExpenseTechnicalSection';
 
 import expenseSchema from "../validation/expenseSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   vehicleId: null,
@@ -47,6 +48,7 @@ const ExpenseForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="expenses" setFieldValue={setFieldValue} />
           <ExpenseGeneralSection
             values={values}
             errors={errors}

@@ -1,8 +1,12 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 import { AppDataGrid, StatusChip } from "@/components";
 import { useTranslatedColumns } from "../../../../../hooks";
+import { plateColumn } from "@/components/common/plate";
+import { formatScaled, moneyUnit } from "@/utils";
 const FinancialTransactionsTable = ({ rows = [], loading }) => {
+  const { t } = useTranslation();
   const baseColumns = [
     {
       field: "expenseDate",
@@ -19,7 +23,7 @@ const FinancialTransactionsTable = ({ rows = [], loading }) => {
       headerAlign: "right",
     },
     {
-      field: "vehicleName",
+      ...plateColumn({ field: "vehicleName" }),
       headerName: "خودرو",
       width: 180,
       align: "center",
@@ -27,7 +31,9 @@ const FinancialTransactionsTable = ({ rows = [], loading }) => {
     },
     {
       field: "amount",
-      headerName: "مبلغ",
+      // ✅ مبلغ با ضریب (مثلاً میلیون تومان)
+      headerName: t("مبلغ ({{unit}})", { unit: moneyUnit() }),
+      renderCell: ({ value }) => formatScaled(value),
       width: 280,
       align: "center",
       headerAlign: "center",

@@ -2,7 +2,7 @@ import React, { memo } from "react";
 
 import { DashboardGrid, DashboardColumn, KpiCard } from "@/components";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from '@/utils';
+import { formatMoney } from '@/utils';
 
 const FBVReportKPI = ({ kpi = {} }) => {
   const { t } = useTranslation();
@@ -10,7 +10,7 @@ const FBVReportKPI = ({ kpi = {} }) => {
     {
       title: "میانگین هزینه برای هر خودرو",
 
-      value: formatNumber(kpi.averageCostPerVehicle ?? 0),
+      value: formatMoney(kpi.averageCostPerVehicle ?? 0),
 
       color: "primary",
 
@@ -20,7 +20,7 @@ const FBVReportKPI = ({ kpi = {} }) => {
     {
       title: "میانگین هزینه در هر مأموریت",
 
-      value: formatNumber(kpi.averageCostPerMission ?? 0),
+      value: formatMoney(kpi.averageCostPerMission ?? 0),
 
       color: "info",
 
@@ -40,7 +40,7 @@ const FBVReportKPI = ({ kpi = {} }) => {
     {
       title: "هزینه پرهزینه‌ترین خودرو",
 
-      value: formatNumber(kpi.mostExpensiveVehicleCost ?? 0),
+      value: formatMoney(kpi.mostExpensiveVehicleCost ?? 0),
 
       color: "error",
 

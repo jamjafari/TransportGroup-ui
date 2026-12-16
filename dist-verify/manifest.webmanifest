@@ -1,0 +1,46 @@
+{
+  "id": "/driver/missions",
+  "name": "باتورو — اپلیکیشن راننده",
+  "short_name": "باتورو راننده",
+  "description": "مأموریت‌ها، موقعیت و ثبت سوخت برای رانندگان ناوگان",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/driver/missions",
+  "scope": "/driver/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F7FA",
+  "theme_color": "#1565C0",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "مأموریت‌های من",
+      "short_name": "مأموریت‌ها",
+      "url": "/driver/missions"
+    },
+    {
+      "name": "پیام به دیسپچ",
+      "short_name": "پیام‌ها",
+      "url": "/driver/messages"
+    }
+  ]
+}

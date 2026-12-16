@@ -5,9 +5,25 @@ import './polyfill'; // ✅ باید دقیقاً اولین import باشد
 import i18n, { applyDocumentLocale } from './i18n';
 
 import ReactDOM from 'react-dom/client';
+import { captureOwnerStack } from 'react';
+
+// ✅ فقط در توسعه: هشدار «کلید تکراری» React نام کامپوننت را ندارد؛ زنجیره‌ی کامپوننت‌ها را به آن اضافه می‌کنیم
+// تا در لاگ Vite معلوم شود کدام فهرست کلید تکراری دارد.
+if (import.meta.env.DEV && typeof captureOwnerStack === 'function') {
+  const originalError = console.error;
+  console.error = (...args) => {
+    if (typeof args[0] === 'string' && args[0].includes('same key')) {
+      const stack = captureOwnerStack();
+      if (stack) return originalError(...args, `
+[owner stack]${stack}`);
+    }
+    return originalError(...args);
+  };
+}
 
 import App from './App';
 import { LocaleProvider } from './context/locale';
+import CurrencyProvider from './context/currency/CurrencyProvider';
 import { setDateLocale } from './utils/data/dateLocale';
 import './App.css';
 
@@ -21,6 +37,17 @@ setDateLocale(locale);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <LocaleProvider>
-    <App />
+    <CurrencyProvider>
+      <App />
+    </CurrencyProvider>
   </LocaleProvider>,
 );
+
+// ✅ PWA فقط در بیلد نهایی ثبت می‌شود؛ در حالت dev کش سرویس‌ورکر با HMR تداخل می‌کند.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      /* آفلاین‌شدن اپ اختیاری است؛ خطای ثبت نباید برنامه را متوقف کند */
+    });
+  });
+}

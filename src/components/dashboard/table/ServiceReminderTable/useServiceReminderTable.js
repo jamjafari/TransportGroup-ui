@@ -6,6 +6,7 @@ import useDashboardWidget from "@/pages/dashboard/hooks/useDashboardWidget";
 import useDashboardSearch from "@/pages/dashboard/hooks/useDashboardSearch";
 import { formatJalaliDate } from "@/utils";
 import { useTranslatedColumns } from "../../../../hooks";
+import { plateColumn } from "@/components/common/plate";
 const useServiceReminderTable = () => {
   const { filters } = useDashboardSearch();
   const widget = useDashboardWidget({
@@ -18,11 +19,7 @@ const useServiceReminderTable = () => {
 
   const baseColumns = useMemo(
     () => [
-      {
-        field: "plateNumber",
-        headerName: "خودرو",
-        flex: 1,
-      },
+      plateColumn({ field: "plateNumber", headerName: "خودرو", flex: 1 }),
 
       {
         field: "serviceType",
@@ -50,7 +47,7 @@ const useServiceReminderTable = () => {
       },
       {
         field: "remainingDays",
-        headerName: "روز باقیماده",
+        headerName: "روز باقیمانده",
         flex: 1,
         align: "right",
       },

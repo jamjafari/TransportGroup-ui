@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useState } from 'react';
+import { LargerTextScope } from '@/components/common/utility';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -24,6 +25,7 @@ import {
 import { useTheme } from '@mui/material/styles';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
 
 import { useTenantContext } from '@/context';
 import { IMPORT_ENTITY } from '@/modules/dataImport';
@@ -39,8 +41,8 @@ import EntitySetupCard from '../components/EntitySetupCard';
 const STEPS = [
   'مشخصات سازمان',
   'شعب و مکان‌ها',
-  'خودروها',
   'رانندگان',
+  'خودروها',
   'کارت سوخت و تامین‌کنندگان',
   'انواع هزینه',
   'اتصال GPS (اختیاری)',
@@ -145,8 +147,8 @@ const OnboardingPage = () => {
 
   const reviewItems = [
     { label: 'شعب و مکان‌ها', count: counts.locations, step: 1 },
-    { label: 'خودروها', count: counts.vehicles, step: 2, required: true },
-    { label: 'رانندگان', count: counts.drivers, step: 3 },
+    { label: 'رانندگان', count: counts.drivers, step: 2 },
+    { label: 'خودروها', count: counts.vehicles, step: 3, required: true },
     { label: 'کارت‌های سوخت', count: counts.fuelCards, step: 4 },
     { label: 'تامین‌کنندگان', count: counts.vendors, step: 4 },
     { label: 'انواع هزینه', count: counts.expenseTypes, step: 5 },
@@ -195,24 +197,24 @@ const OnboardingPage = () => {
       case 2:
         return (
           <EntitySetupCard
-            title="خودروها"
-            description="خودروهای ناوگان را با پلاک، مشخصات فنی و تاریخ خرید ثبت کنید. کارت‌های سوخت به خودروها وابسته‌اند، پس ابتدا خودروها را وارد کنید."
-            count={counts.vehicles}
-            entityType={IMPORT_ENTITY.VEHICLE}
-            createPath="/fleet/vehicles/create"
-            createPermission="Vehicle.Create"
+            title="رانندگان"
+            description="رانندگان را با کد پرسنلی، کد ملی و مشخصات گواهینامه ثبت کنید. رانندگان پیش از خودروها ثبت می‌شوند تا در فرم خودرو بتوانید راننده را به آن تخصیص دهید."
+            count={counts.drivers}
+            entityType={IMPORT_ENTITY.DRIVER}
+            createPath="/drivers/create"
+            createPermission="Driver.Create"
             onImported={refreshCounts}
           />
         );
       case 3:
         return (
           <EntitySetupCard
-            title="رانندگان"
-            description="رانندگان را با کد پرسنلی، کد ملی و مشخصات گواهینامه ثبت کنید."
-            count={counts.drivers}
-            entityType={IMPORT_ENTITY.DRIVER}
-            createPath="/drivers/create"
-            createPermission="Driver.Create"
+            title="خودروها"
+            description="خودروهای ناوگان را با پلاک، مشخصات فنی و تاریخ خرید ثبت کنید و راننده‌ی هر خودرو را تخصیص دهید. کارت سوخت، لاستیک و بیمه به خودروها وابسته‌اند."
+            count={counts.vehicles}
+            entityType={IMPORT_ENTITY.VEHICLE}
+            createPath="/fleet/vehicles/create"
+            createPermission="Vehicle.Create"
             onImported={refreshCounts}
           />
         );
@@ -315,65 +317,79 @@ const OnboardingPage = () => {
   };
 
   return (
-    <Box sx={{ maxWidth: 1000, mx: 'auto', py: 3 }}>
-      <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>
-        {t('راه‌اندازی اولیه‌ی سازمان')}
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        {t('اطلاعات پایه را مرحله‌به‌مرحله از فایل اکسل وارد کنید یا دستی ثبت کنید.')}
-      </Typography>
-
-      <Stepper
-        nonLinear
-        activeStep={step}
-        orientation={vertical ? 'vertical' : 'horizontal'}
-        alternativeLabel={!vertical}
-        sx={{ mb: 3 }}
-      >
-        {STEPS.map((label, index) => (
-          <Step key={label} completed={status?.isCompleted || index < step}>
-            <StepButton onClick={() => goTo(index)}>{t(label)}</StepButton>
-          </Step>
-        ))}
-      </Stepper>
-
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
-      )}
-      {message && (
-        <Alert severity="success" sx={{ mb: 2 }}>
-          {message}
-        </Alert>
-      )}
-
-      {status && renderStep()}
-
-      <Stack direction="row" spacing={1} justifyContent="space-between" sx={{ mt: 3 }} flexWrap="wrap" useFlexGap>
-        <Button disabled={step === 0 || busy} onClick={() => goTo(step - 1)}>
-          {t('قبلی')}
-        </Button>
-        {step < LAST_STEP ? (
-          <Button variant="contained" onClick={handleNext} disabled={busy || !status}>
-            {busy ? <CircularProgress size={22} color="inherit" /> : t('بعدی')}
-          </Button>
-        ) : status?.isCompleted ? (
-          <Button variant="contained" onClick={() => navigate('/dashboard')}>
-            {t('رفتن به داشبورد')}
-          </Button>
-        ) : (
+    <LargerTextScope>
+      <Box sx={{ maxWidth: 1000, mx: 'auto', py: 3 }}>
+        <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>
+          {t('راه‌اندازی اولیه‌ی سازمان')}
+        </Typography>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} justifyContent="space-between" alignItems={{ sm: 'center' }} sx={{ mb: 3 }}>
+          <Typography variant="body2" color="text.secondary">
+            {t('اطلاعات پایه را مرحله‌به‌مرحله از فایل اکسل وارد کنید یا دستی ثبت کنید.')}
+          </Typography>
+          {/* ✅ راهنمای ترتیب پیشنهادی پر کردن فرم‌ها (وابستگی فرم‌ها به هم) */}
           <Button
-            variant="contained"
-            color="success"
-            onClick={handleComplete}
-            disabled={busy || !(counts.vehicles > 0)}
+            variant="outlined"
+            size="small"
+            startIcon={<FormatListNumberedIcon />}
+            onClick={() => navigate('/help?topic=data-entry-order')}
+            sx={{ flexShrink: 0 }}
           >
-            {busy ? <CircularProgress size={22} color="inherit" /> : t('پایان راه‌اندازی و فعال‌سازی')}
+            {t('ترتیب پیشنهادی ثبت اطلاعات')}
           </Button>
+        </Stack>
+
+        <Stepper
+          nonLinear
+          activeStep={step}
+          orientation={vertical ? 'vertical' : 'horizontal'}
+          alternativeLabel={!vertical}
+          sx={{ mb: 3 }}
+        >
+          {STEPS.map((label, index) => (
+            <Step key={label} completed={status?.isCompleted || index < step}>
+              <StepButton onClick={() => goTo(index)}>{t(label)}</StepButton>
+            </Step>
+          ))}
+        </Stepper>
+
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
         )}
-      </Stack>
-    </Box>
+        {message && (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            {message}
+          </Alert>
+        )}
+
+        {status && renderStep()}
+
+        <Stack direction="row" spacing={1} justifyContent="space-between" sx={{ mt: 3 }} flexWrap="wrap" useFlexGap>
+          <Button disabled={step === 0 || busy} onClick={() => goTo(step - 1)}>
+            {t('قبلی')}
+          </Button>
+          {step < LAST_STEP ? (
+            <Button variant="contained" onClick={handleNext} disabled={busy || !status}>
+              {busy ? <CircularProgress size={22} color="inherit" /> : t('بعدی')}
+            </Button>
+          ) : status?.isCompleted ? (
+            <Button variant="contained" onClick={() => navigate('/dashboard')}>
+              {t('رفتن به داشبورد')}
+            </Button>
+          ) : (
+            <Button
+              variant="contained"
+              color="success"
+              onClick={handleComplete}
+              disabled={busy || !(counts.vehicles > 0)}
+            >
+              {busy ? <CircularProgress size={22} color="inherit" /> : t('پایان راه‌اندازی و فعال‌سازی')}
+            </Button>
+          )}
+        </Stack>
+      </Box>
+    </LargerTextScope>
   );
 };
 

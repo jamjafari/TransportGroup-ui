@@ -2,9 +2,17 @@
 
 import * as vehicleApi from '@/modules/fleet/vehicles/api/vehicleApi';
 import * as driverApi from '@/modules/drivers/api/driverApi';
+import * as dashboardApi from './dashboardApi';
+import { isDashboardDemoMode } from './dashboardSource';
 
 class DashboardSearchService {
   async getVehicles() {
+    // دموی عمومی: فهرست از داشبورد دمو (بدون ورود)
+    if (isDashboardDemoMode()) {
+      const demo = await dashboardApi.getVehiclesDashboard();
+      return demo?.success ? demo.data.map((v) => ({ id: v.id, title: v.plateNumber })) : [];
+    }
+
     const response = await vehicleApi.getVehicles();
 
     if (!response?.success) return [];
@@ -16,6 +24,11 @@ class DashboardSearchService {
   }
 
   async getDrivers() {
+    if (isDashboardDemoMode()) {
+      const demo = await dashboardApi.getDriversDashboard();
+      return demo?.success ? demo.data.map((d) => ({ id: d.id, title: d.fullName })) : [];
+    }
+
     const response = await driverApi.getDrivers();
 
     if (!response?.success) return [];

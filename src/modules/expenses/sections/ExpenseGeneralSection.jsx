@@ -1,6 +1,8 @@
 import React, { memo, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import Grid from '@mui/material/Grid';
+import { currencyName } from '@/utils';
 import useExpenseVehicles from '../hooks/useExpenseVehicles';
 import useExpenseExpenseTypes from '../hooks/useExpenseExpenseTypes';
 import useExpenseVendors from '../hooks/useExpenseVendors';
@@ -14,6 +16,7 @@ import {
 } from '@/components';
 
 const ExpenseGeneralSection = ({ values, errors, onChange, setFieldValue }) => {
+  const { t } = useTranslation();
   const {
     vehicles,
     loading: vehiclesLoading,
@@ -48,6 +51,7 @@ const ExpenseGeneralSection = ({ values, errors, onChange, setFieldValue }) => {
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }}>
           <AppAutocompleteform
+            plate
             fullWidth
             required
             label="پلاک خودرو"
@@ -107,7 +111,7 @@ const ExpenseGeneralSection = ({ values, errors, onChange, setFieldValue }) => {
             fullWidth
             required
             type="number"
-            label="مقدار هزینه (تومان)"
+            label={t('مقدار هزینه ({{unit}})', { unit: currencyName() })}
             name="amount"
             value={values.amount}
             onChange={onChange}

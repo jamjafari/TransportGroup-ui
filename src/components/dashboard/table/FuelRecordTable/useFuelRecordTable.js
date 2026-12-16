@@ -1,14 +1,17 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import DashboardRepository from "../../../../repositories/dashboard/dashboard.repository";
 
 import useDashboardWidget from "@/pages/dashboard/hooks/useDashboardWidget";
 import useDashboardSearch from "@/pages/dashboard/hooks/useDashboardSearch";
-import { formatJalaliDate, formatNumber } from "@/utils";
+import { formatJalaliDate, formatNumber, formatScaled, moneyUnit } from "@/utils";
 import { useTranslatedColumns } from "../../../../hooks";
+import { plateColumn } from "@/components/common/plate";
 
 const useFuelRecordTable = () => {
   const { filters } = useDashboardSearch();
+  const { t } = useTranslation();
 
   const widget = useDashboardWidget({
     title: "آخرین سوخت گیری",
@@ -27,11 +30,7 @@ const useFuelRecordTable = () => {
         renderCell: ({ value }) => (value ? formatJalaliDate(value) : "—"),
       },
 
-      {
-        field: "plateNumber",
-        headerName: "خودرو",
-        flex: 1,
-      },
+      plateColumn({ field: "plateNumber", headerName: "خودرو", flex: 1 }),
 
       {
         field: "driverName",
@@ -55,13 +54,14 @@ const useFuelRecordTable = () => {
 
       {
         field: "totalPrice",
-        headerName: "مبلغ (تومان)",
+        // ✅ مبلغ با ضریب (مثلاً میلیون تومان)؛ عنوان همین‌جا ترجمه می‌شود چون واحد متغیر است
+        headerName: t("مبلغ ({{unit}})", { unit: moneyUnit() }),
         flex: 1,
         align: "right",
-        renderCell: ({ value }) => formatNumber(value ?? 0),
+        renderCell: ({ value }) => formatScaled(value ?? 0),
       },
     ],
-    [],
+    [t],
   );
   const columns = useTranslatedColumns(baseColumns);
 

@@ -1,7 +1,8 @@
-import React, { memo, useEffect, useMemo } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 
-import { Box, IconButton, Typography, Stack, Alert } from '@mui/material';
+import { Box, Dialog, IconButton, Typography, Stack, Alert } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 
 import {
   MapContainer,
@@ -20,8 +21,20 @@ import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 
 import useActiveVehiclesLocations from './useActiveVehiclesLocations';
+import useDashboardRefresh from '../../hooks/useDashboardRefresh';
+import { useMapTileProvider } from '@/config/mapTiles';
+import RotatableMapFrame from '@/components/common/map/rotation/RotatableMapFrame';
+import RotationController from '@/components/common/map/rotation/RotationController';
+import MapCompass from '@/components/common/map/rotation/MapCompass';
+import { normalizeDeg } from '@/components/common/map/rotation/mapRotation';
 import i18n from '@/i18n';
-import { formatDateTime } from '@/utils';
+import { formatDateTime, formatNumber } from '@/utils';
+import { formatMissionRoute, isRoundTrip } from '@/modules/missions/constants';
+import { IranPlate } from '@/components/common/plate';
+import NavigateButton from '@/modules/missions/components/NavigateButton';
+import MissionEta from '@/modules/missions/components/MissionEta';
+import { decodePolyline } from '@/modules/missions/utils/polyline';
+import { averageSpeedKmh, currentSpeedKmh } from '@/modules/drivers/utils/missionPace';
 
 // ✅ رفع یک مشکل شناخته‌شده: آیکون پیش‌فرض Leaflet با Vite/Bundlerها درست لود نمی‌شود
 delete L.Icon.Default.prototype._getIconUrl;
@@ -74,21 +87,25 @@ const createIcons = (color) => ({
   }),
   vehicle: L.divIcon({
     className: '',
-    html: `<div style="width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${color};border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);font-size:15px">🚚</span></div>`,
+    // پوسته با مبدأ چرخش در نوک سنجاق: با چرخاندن نقشه سنجاق سرپا می‌ماند
+    html: `<div style="width:30px;height:30px;--tg-counter-origin:50% 100%"><div style="width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${color};border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);font-size:15px">🚚</span></div></div>`,
     iconSize: [30, 30],
     iconAnchor: [15, 30],
     popupAnchor: [0, -30],
   }),
 });
 
-// ✅ بزرگ‌نمایی خودکار نقشه تا همه‌ی نقاط دیده شوند
+// ✅ بزرگ‌نمایی خودکار فقط بار اول که نقطه‌ای هست؛ به‌روزرسانی خودکار بعدی بزرگ‌نمایی/جابه‌جایی کاربر را به هم نمی‌زند
 const FitBounds = ({ points }) => {
   const map = useMap();
+  const done = useRef(false);
 
   useEffect(() => {
+    if (done.current || points.length === 0) return;
+    done.current = true;
     if (points.length === 1) {
       map.setView(points[0], 13);
-    } else if (points.length > 1) {
+    } else {
       map.fitBounds(points, { padding: [40, 40] });
     }
   }, [map, points]);
@@ -96,33 +113,102 @@ const FitBounds = ({ points }) => {
   return null;
 };
 
+// ✅ Leaflet اندازه‌ی ظرف را فقط هنگام ساخت می‌خواند؛ در دیالوگ تمام‌صفحه (با انیمیشن باز شدن) یا با
+// تغییر اندازه‌ی پنجره، بدون این کاشی‌ها نیمه‌خاکستری می‌مانند و نقشه فقط بخشی از صفحه را پر می‌کند
+const InvalidateSize = () => {
+  const map = useMap();
+
+  useEffect(() => {
+    const container = map.getContainer();
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => map.invalidateSize())
+      : null;
+    observer?.observe(container);
+    const timer = setTimeout(() => map.invalidateSize(), 300);
+    return () => {
+      observer?.disconnect();
+      clearTimeout(timer);
+    };
+  }, [map]);
+
+  return null;
+};
+
+// به‌روزرسانی خودکار موقعیت‌ها وقتی نقشه باز و برگه‌ی مرورگر دیده می‌شود
+const AUTO_REFRESH_MS = 30 * 1000;
+
 const MissionPopup = ({ mission, title }) => (
   <Popup>
     <Typography variant="subtitle2" fontWeight={700}>
       {mission.missionCode}
       {title ? ` — ${title}` : ''}
     </Typography>
-    <Typography variant="body2">{mission.vehicleName}</Typography>
+    {mission.vehiclePlate ? (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '4px 0' }}>
+        <IranPlate value={mission.vehiclePlate} />
+        {mission.vehicleTitle && <Typography variant="body2">{mission.vehicleTitle}</Typography>}
+      </div>
+    ) : (
+      <Typography variant="body2">{mission.vehicleName}</Typography>
+    )}
     {mission.driverName && (
       <Typography variant="body2">
         {i18n.t('راننده: {{name}}', { name: mission.driverName })}
       </Typography>
     )}
     <Typography variant="body2">
-      {/* فلش از مبدأ به مقصد: در فارسی (راست‌به‌چپ) ← و در انگلیسی → */}
-      {mission.originLocationName || '—'} {i18n.dir() === 'rtl' ? '←' : '→'}{' '}
-      {mission.destinationLocationName || '—'}
+      {/* مسیر؛ در رفت و برگشت بازگشت به مبدأ هم نمایش داده می‌شود */}
+      {formatMissionRoute(mission.originLocationName, mission.destinationLocationName, mission.tripType)}
     </Typography>
     <Typography variant="caption" color="text.secondary">
       {i18n.t('آخرین به‌روزرسانی: {{time}}', {
         time: mission.recordedAt ? formatDateTime(mission.recordedAt) : '—',
       })}
     </Typography>
+    {/* زمان رسیدن فقط وقتی پاپ‌آپ باز می‌شود بارگذاری می‌شود */}
+    {mission.latitude != null && (
+      <div style={{ marginTop: 4 }}>
+        <MissionEta missionId={mission.missionId} />
+      </div>
+    )}
+    <div style={{ marginTop: 6 }}>
+      <NavigateButton
+        label="مسیر تا مقصد"
+        target={{ latitude: mission.destinationLatitude, longitude: mission.destinationLongitude, name: mission.destinationLocationName }}
+        from={mission.latitude != null
+          ? { latitude: mission.latitude, longitude: mission.longitude }
+          : { latitude: mission.originLatitude, longitude: mission.originLongitude }}
+      />
+    </div>
   </Popup>
 );
 
+const speedText = (kmh) => (kmh == null ? '—' : formatNumber(Math.round(kmh)));
+
+// ✅ «میانگین ۶۲ · لحظه‌ای ۵۸ کیلومتر بر ساعت» زیر کد مأموریت در کادر مأموریت‌های فعال
+const SpeedLine = ({ mission }) => {
+  if (mission.averageKmh == null && mission.currentKmh == null) return null;
+  return (
+    <Typography
+      variant="caption"
+      color="text.secondary"
+      component="div"
+      sx={{ whiteSpace: 'nowrap' }}
+      title={i18n.t('میانگین از اولین نقطه‌ی ثبت‌شده تا اکنون؛ لحظه‌ای از دو نقطه‌ی آخر (اگر آخرین نقطه کمتر از ۱۰ دقیقه پیش است)')}
+    >
+      {i18n.t('میانگین {{avg}} · لحظه‌ای {{now}} کیلومتر بر ساعت', {
+        avg: speedText(mission.averageKmh),
+        now: speedText(mission.currentKmh),
+      })}
+    </Typography>
+  );
+};
+
 const LegendShape = ({ type }) => {
   const base = { width: 12, height: 12, flexShrink: 0 };
+  if (type === 'planned') {
+    return <Box sx={{ ...base, height: 0, borderTop: '3px dashed', borderColor: 'text.secondary', mt: '5px' }} />;
+  }
   if (type === 'track') {
     return (
       <Box sx={{ ...base, display: 'flex', alignItems: 'center' }}>
@@ -150,14 +236,35 @@ const LegendShape = ({ type }) => {
   return <Box sx={sx} />;
 };
 
-const ActiveVehiclesMapPanel = ({ open, onClose }) => {
-  const { locations, loading, getLocations } = useActiveVehiclesLocations();
+// embedded: نقشه داخل متن داشبورد (همیشه نمایش، به‌روزرسانی با دکمه‌ی بروزرسانی داشبورد)
+// در غیر این صورت: پنل تمام‌صفحه که با open باز می‌شود
+// hideHeader: عنوان و دکمه‌ها را کارت بیرونی (CollapsibleMapCard) نشان می‌دهد
+// loadLocations: منبع داده‌ی جایگزین (اپ دیسپچ)؛ onLocations: داده‌ی دریافتی برای فهرست زیر نقشه
+const ActiveVehiclesMapPanel = ({ open, onClose, embedded = false, onExpand, hideHeader = false, loadLocations, onLocations }) => {
+  const { locations, loadedAt, loading, getLocations } = useActiveVehiclesLocations(loadLocations);
+  const { refreshKey } = useDashboardRefresh();
+  const [failed, setFailed] = useState(false);
+  const { provider: tileProvider, checking: tilesChecking, available: tilesAvailable } = useMapTileProvider();
+  // ✅ جهت نقشه (۰ = شمال بالا)
+  const [bearing, setBearing] = useState(0);
+  const frameRef = useRef(null);
 
   useEffect(() => {
-    if (open) {
-      getLocations();
-    }
-  }, [open, getLocations]);
+    if (!open && !embedded) return;
+    getLocations().then(() => setFailed(false)).catch(() => setFailed(true));
+  }, [open, embedded, refreshKey, getLocations]);
+
+  useEffect(() => {
+    if (!open && !embedded) return undefined;
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') getLocations().catch(() => {});
+    }, AUTO_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [open, embedded, getLocations]);
+
+  useEffect(() => {
+    onLocations?.(locations);
+  }, [locations, onLocations]);
 
   const missions = useMemo(
     () =>
@@ -178,6 +285,11 @@ const ActiveVehiclesMapPanel = ({ open, onClose }) => {
                 position: toLatLng(p.latitude, p.longitude),
               }))
               .filter((p) => p.position),
+            // ✅ مسیر برنامه‌ریزی‌شده (موتور مسیریابی) برای خط‌چین
+            planned: decodePolyline(loc.plannedRoutePolyline),
+            // ✅ میانگین سرعت از شروع حرکت و سرعت لحظه‌ای (دو نقطه‌ی آخر) — با هر بارگذاری (۳۰ ثانیه) دوباره
+            averageKmh: averageSpeedKmh(loc.points, loadedAt),
+            currentKmh: currentSpeedKmh(loc.points, loadedAt),
             origin: toLatLng(loc.originLatitude, loc.originLongitude),
             destination: toLatLng(
               loc.destinationLatitude,
@@ -188,7 +300,7 @@ const ActiveVehiclesMapPanel = ({ open, onClose }) => {
         .filter(
           (m) => m.current || m.origin || m.destination || m.track.length > 0,
         ),
-    [locations],
+    [locations, loadedAt],
   );
 
   const allPoints = useMemo(
@@ -204,51 +316,72 @@ const ActiveVehiclesMapPanel = ({ open, onClose }) => {
     [missions],
   );
 
-  if (!open) return null;
+  if (!open && !embedded) return null;
 
-  return (
-    <Box
-      sx={{
-        position: 'absolute',
-        inset: 0,
-        zIndex: 1200,
-        bgcolor: 'background.paper',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <Stack
+  const content = (
+    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper' }}>
+      {!hideHeader && <Stack
         direction="row"
         justifyContent="space-between"
         alignItems="center"
-        sx={{ px: 3, py: 2, borderBottom: '1px solid', borderColor: 'divider' }}
+        sx={{
+          px: embedded ? 2 : 3,
+          py: embedded ? 1 : 2,
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+        }}
       >
         <Typography variant="cardTitle">
           {i18n.t('نقشه‌ی خودروهای در مأموریت')}
         </Typography>
 
-        <IconButton onClick={onClose} aria-label={i18n.t('بستن')}>
-          <CloseIcon />
-        </IconButton>
-      </Stack>
+        {embedded ? (
+          onExpand && (
+            <IconButton onClick={onExpand} aria-label={i18n.t('تمام صفحه')} title={i18n.t('تمام صفحه')}>
+              <OpenInFullIcon fontSize="small" />
+            </IconButton>
+          )
+        ) : (
+          <IconButton onClick={onClose} aria-label={i18n.t('بستن')}>
+            <CloseIcon />
+          </IconButton>
+        )}
+      </Stack>}
 
-      {!loading && missions.length === 0 && (
+      {failed && (
+        <Alert severity="warning" sx={{ m: 2 }}>
+          {i18n.t('دریافت موقعیت خودروها ممکن نشد.')}
+        </Alert>
+      )}
+
+      {!failed && !loading && missions.length === 0 && (
         <Alert severity="info" sx={{ m: 2 }}>
           {i18n.t('هیچ موقعیت مکانی ثبت‌شده‌ای برای خودروهای در مأموریت وجود ندارد.')}
         </Alert>
       )}
 
-      <Box sx={{ flexGrow: 1, position: 'relative' }}>
+      {/* ✅ نقشه‌ی چرخان: قطب‌نما و دکمه‌های چرخش، پیچاندن دو انگشتی و Shift + کشیدن */}
+      <RotatableMapFrame
+        bearing={bearing}
+        frameRef={frameRef}
+        dir={null}
+        sx={{ flexGrow: 1 }}
+        map={
         <MapContainer
           center={DEFAULT_CENTER}
           zoom={12}
           style={{ height: '100%', width: '100%' }}
         >
-          <TileLayer
-            attribution="&copy; OpenStreetMap contributors"
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
+          <RotationController bearing={bearing} active={bearing !== 0} frameRef={frameRef} onBearingChange={setBearing} />
+          {!tilesChecking && tilesAvailable && <TileLayer
+            key={tileProvider.id}
+            attribution={tileProvider.attribution}
+            url={tileProvider.url}
+            maxZoom={tileProvider.maxZoom}
+            subdomains={tileProvider.subdomains || "abc"}
+          />}
 
+          <InvalidateSize />
           <FitBounds points={allPoints} />
 
           {missions.map((mission) => (
@@ -268,7 +401,11 @@ const ActiveVehiclesMapPanel = ({ open, onClose }) => {
                 <Marker position={mission.origin} icon={mission.icons.origin}>
                   <MissionPopup
                     mission={mission}
-                    title={i18n.t('مبدا: {{name}}', { name: mission.originLocationName || '' })}
+                    title={
+                      isRoundTrip(mission.tripType)
+                        ? i18n.t('مبدا و پایان: {{name}}', { name: mission.originLocationName || '' })
+                        : i18n.t('مبدا: {{name}}', { name: mission.originLocationName || '' })
+                    }
                   />
                 </Marker>
               )}
@@ -285,6 +422,12 @@ const ActiveVehiclesMapPanel = ({ open, onClose }) => {
                 </Marker>
               )}
 
+              {mission.planned.length > 1 && (
+                <Polyline
+                  positions={mission.planned}
+                  pathOptions={{ color: mission.color, weight: 3, opacity: 0.55, dashArray: '8 8' }}
+                />
+              )}
               {mission.track.length > 1 && (
                 <Polyline
                   positions={mission.track.map((p) => p.position)}
@@ -328,6 +471,16 @@ const ActiveVehiclesMapPanel = ({ open, onClose }) => {
             </React.Fragment>
           ))}
         </MapContainer>
+        }
+      >
+        <MapCompass
+          bearing={bearing}
+          showRotateButtons
+          onCompass={() => setBearing(0)}
+          onRotate={(_, delta) => setBearing((value) => normalizeDeg(value + delta))}
+          // گوشه‌ی پایین-چپ فیزیکی (زیر دکمه‌های بزرگ‌نمایی)؛ افزونه‌ی RTL «left» را برمی‌گرداند، پس سمت با جهت صفحه انتخاب می‌شود
+          sx={(theme) => ({ position: 'absolute', bottom: 28, [theme.direction === 'rtl' ? 'right' : 'left']: 10, zIndex: 1000 })}
+        />
 
         {missions.length > 0 && (
           <Box
@@ -362,9 +515,12 @@ const ActiveVehiclesMapPanel = ({ open, onClose }) => {
                       flexShrink: 0,
                     }}
                   />
-                  <Typography variant="body2" fontWeight={600}>
-                    {mission.missionCode}
-                  </Typography>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="body2" fontWeight={600}>
+                      {mission.missionCode}
+                    </Typography>
+                    <SpeedLine mission={mission} />
+                  </Box>
                   {!mission.current && (
                     <Typography variant="caption" color="text.secondary">
                       {i18n.t('(بدون موقعیت)')}
@@ -387,6 +543,7 @@ const ActiveVehiclesMapPanel = ({ open, onClose }) => {
                 ['origin', 'مبدا'],
                 ['destination', 'مقصد'],
                 ['track', 'مسیر ثبت‌شده توسط راننده'],
+                ['planned', 'مسیر برنامه‌ریزی‌شده (خط‌چین)'],
                 ['vehicle', 'موقعیت فعلی خودرو'],
               ].map(([type, label]) => (
                 <Stack
@@ -402,8 +559,24 @@ const ActiveVehiclesMapPanel = ({ open, onClose }) => {
             </Stack>
           </Box>
         )}
-      </Box>
+      </RotatableMapFrame>
     </Box>
+  );
+
+  if (embedded) return content;
+
+  // ✅ تمام‌صفحه‌ی واقعی: دیالوگ روی کل پنجره (بالای نوار بالا و منو)، بستن با Esc یا دکمه‌ی بستن.
+  // قبلاً position:absolute بود و فقط به اندازه‌ی نزدیک‌ترین ظرف دارای position باز می‌شد.
+  return (
+    <Dialog
+      fullScreen
+      open={!!open}
+      onClose={onClose}
+      aria-label={i18n.t('نقشه‌ی خودروهای در مأموریت')}
+      PaperProps={{ sx: { display: 'flex', flexDirection: 'column' } }}
+    >
+      {content}
+    </Dialog>
   );
 };
 

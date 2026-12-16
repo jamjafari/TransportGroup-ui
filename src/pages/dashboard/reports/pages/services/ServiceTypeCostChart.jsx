@@ -8,7 +8,7 @@ const ServiceTypeCostChart = ({ categories, series }) => {
       title="هزینه بر اساس نوع سرویس"
       subtitle="مقایسه هزینه انواع سرویس"
     >
-      <BarChart categories={categories} series={series} tooltip legend />
+      <BarChart money categories={categories} series={series} tooltip legend />
     </DashboardCard>
   );
 };

@@ -20,6 +20,8 @@ const GridBody = ({
   onRowClick,
 
   onRowDoubleClick,
+
+  getRowHighlight,
 }) => {
   return (
     <TableBody>
@@ -37,6 +39,7 @@ const GridBody = ({
             onToggle={onToggleRow}
             onClick={onRowClick}
             onDoubleClick={onRowDoubleClick}
+            highlight={getRowHighlight?.(row) || null}
           />
         );
       })}

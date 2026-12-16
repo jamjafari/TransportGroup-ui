@@ -15,6 +15,8 @@ import {
 import { PieChartPropTypes, PieChartDefaultProps } from './PieChart.types';
 import useChartLabel from '../hooks/useChartLabel';
 import useChartDirection from '../hooks/useChartDirection';
+import { formatChartValue } from '../hooks/chartValueFormat';
+import ChartUnitCaption from '../ChartUnitCaption';
 
 const COLORS = [
   '#1976d2',
@@ -44,6 +46,9 @@ const PieChart = ({
   legend,
 
   tooltip,
+
+  // مبالغ: راهنما با ضریب و نام واحد پول، گرد
+  money = false,
 }) => {
   const translateLabel = useChartLabel();
   const direction = useChartDirection();
@@ -55,6 +60,8 @@ const PieChart = ({
   }));
 
   return (
+    <>
+    {money && <ChartUnitCaption />}
     <LtrScope width="100%" height={380}>
       <ResponsiveContainer width="100%" height="100%">
         <RechartsPieChart>
@@ -96,7 +103,10 @@ const PieChart = ({
           </Pie>
 
           {tooltip && (
-            <Tooltip contentStyle={{ direction: direction.textDirection }} />
+            <Tooltip
+              contentStyle={{ direction: direction.textDirection }}
+              formatter={(value, name) => [formatChartValue(value, money), name]}
+            />
           )}
 
           {legend && (
@@ -110,6 +120,7 @@ const PieChart = ({
         </RechartsPieChart>
       </ResponsiveContainer>
     </LtrScope>
+    </>
   );
 };
 

@@ -7,10 +7,11 @@ export const getMyMissions = async () => {
   return response;
 };
 
-export const recordGpsPoint = async (missionId, { latitude, longitude }) => {
+export const recordGpsPoint = async (missionId, { latitude, longitude, clientPointId }) => {
   const response = await apiClient.post(`${BASE_URL}/${missionId}/gps-points`, {
     latitude,
     longitude,
+    clientPointId: clientPointId ?? null,
   });
   return response;
 };

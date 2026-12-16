@@ -11,7 +11,7 @@ const FuelCostChart = () => {
   const chart = useFuelCostChart();
 
   return (
-    <AreaChartWidget
+    <AreaChartWidget money
       title={t(chart.title)}
 
       subtitle={t(chart.subtitle)}

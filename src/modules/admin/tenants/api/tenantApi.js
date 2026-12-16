@@ -27,6 +27,12 @@ export const deleteTenant = async (id) => {
   return response;
 };
 
+// ✅ شروع دوره‌ی آزمایشی برای یک سازمان مشتری (سوپرادمین)
+export const startTenantTrial = async (id) => {
+  const response = await apiClient.post(`${BASE_URL}/${id}/trial`);
+  return response;
+};
+
 export const setTenantStatus = async (id, isActive) => {
   const response = await apiClient.patch(`${BASE_URL}/${id}/status`, isActive);
   return response;

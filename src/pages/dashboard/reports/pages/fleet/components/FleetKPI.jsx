@@ -2,7 +2,7 @@ import React, { memo } from "react";
 
 import { DashboardGrid, DashboardColumn, KpiCard } from "@/components";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from '@/utils';
+import { formatMoney, formatNumber } from '@/utils';
 
 const FleetKPI = ({ kpi = {} }) => {
   const { t } = useTranslation();
@@ -50,7 +50,7 @@ const FleetKPI = ({ kpi = {} }) => {
     {
       title: "هزینه در هر 1000 کیلومتر",
 
-      value: formatNumber(kpi.costPerKm ?? 0),
+      value: formatMoney(kpi.costPerKm ?? 0),
 
       color: "error",
 

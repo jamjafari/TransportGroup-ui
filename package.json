@@ -8,7 +8,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:internet": "vite build --mode production --outDir dist-internet",
+    "build:intranet": "vite build --mode intranet --outDir dist-intranet"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

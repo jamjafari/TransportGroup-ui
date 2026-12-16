@@ -2,6 +2,7 @@ import React, { memo } from 'react';
 
 import Grid from '@mui/material/Grid';
 
+import RotationSuggestion from '@/modules/rotation/components/RotationSuggestion';
 import {
   AppFormSection,
   AppAutocompleteform,
@@ -11,17 +12,32 @@ import {
 const MissionGeneralSection = ({
   values,
   errors,
+  onChange,
   setFieldValue,
   vehicles,
   vehiclesLoading,
   drivers,
   driversLoading,
+  vehicleHint,
+  driverHint,
 }) => {
   return (
     <AppFormSection title="اطلاعات پایه ماموریت">
       <Grid container spacing={2}>
+        {/* ✅ پیشنهاد نوبت منصفانه (کمترین مسافت سه ماه اخیر)؛ فقط پیشنهاد است */}
+        <Grid size={{ xs: 12 }}>
+          <RotationSuggestion
+            driverId={values.driverId}
+            vehicleId={values.vehicleId}
+            drivers={drivers}
+            vehicles={vehicles}
+            onPickDriver={(id) => setFieldValue('driverId', id)}
+            onPickVehicle={(id) => setFieldValue('vehicleId', id)}
+          />
+        </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
           <AppAutocompleteform
+            plate
             fullWidth
             required
             label="پلاک خودرو"
@@ -38,13 +54,15 @@ const MissionGeneralSection = ({
               setFieldValue('vehicleId', value?.id || null);
             }}
             error={!!errors?.vehicleId}
-            helperText={errors?.vehicleId}
+            helperText={errors?.vehicleId || vehicleHint}
           />
         </Grid>
 
         <Grid size={{ xs: 12, md: 6 }}>
+          {/* ✅ سرور راننده را الزامی می‌داند (CreateMissionValidator) */}
           <AppAutocompleteform
             fullWidth
+            required
             label="نام راننده"
             name="driverId"
             options={drivers}
@@ -62,7 +80,7 @@ const MissionGeneralSection = ({
               setFieldValue('driverId', value?.id || null);
             }}
             error={!!errors?.driverId}
-            helperText={errors?.driverId}
+            helperText={errors?.driverId || driverHint}
           />
         </Grid>
         <Grid size={{ xs: 12, md: 12 }}>
@@ -71,7 +89,9 @@ const MissionGeneralSection = ({
 
             label="موضوع ماموریت و افراد حاظر"
             name="description"
-            value={values.description}
+            value={values.description ?? ''}
+            // ✅ قبلاً onChange نداشت و متن تایپ‌شده ذخیره نمی‌شد
+            onChange={onChange}
 
             error={!!errors?.description}
             helperText={errors?.description}

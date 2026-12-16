@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useMemo } from 'react';
 import LtrScope from '@/components/common/utility/LtrScope';
 
 import {
@@ -17,6 +17,8 @@ import { Box } from '@mui/material';
 import { LineChartPropTypes, LineChartDefaultProps } from './LineChart.types';
 import useChartLabel from '../hooks/useChartLabel';
 import useChartDirection from '../hooks/useChartDirection';
+import { chartTickFormatter, moneyKeys, tooltipFormatter } from '../hooks/chartValueFormat';
+import ChartUnitCaption from '../ChartUnitCaption';
 
 const LineChart = ({
   categories = [],
@@ -30,9 +32,14 @@ const LineChart = ({
   legend,
 
   tooltip,
+
+  // مبالغ: محور و راهنما با ضریب واحد پول (پیش‌فرض میلیون تومان) و گرد؛ یا روی هر سری { money: true }
+  money = false,
 }) => {
   const label = useChartLabel();
   const direction = useChartDirection();
+  const keys = useMemo(() => moneyKeys(series, money), [series, money]);
+  const formatter = useMemo(() => tooltipFormatter(keys), [keys]);
 
   // ✅ مثل BarChart و AreaChart: داده‌ها «جدیدترین اول» می‌رسند و برای نمایش زمانی برگردانده می‌شوند
   const data = categories
@@ -50,6 +57,8 @@ const LineChart = ({
     .reverse();
 
   return (
+    <>
+    {keys.size > 0 && <ChartUnitCaption />}
     <LtrScope width="100%" height={380}>
       <ResponsiveContainer width="100%" height="100%">
         <ReLineChart data={data}>
@@ -66,6 +75,7 @@ const LineChart = ({
           <YAxis
             tick={{ fontSize: 16, fontWeight: 400 }}
             orientation={direction.yOrientation}
+            tickFormatter={chartTickFormatter(keys.size > 0)}
             mirror={false}
             width={60}
             tickMargin={15}
@@ -75,6 +85,7 @@ const LineChart = ({
           {tooltip && (
             <Tooltip
               labelFormatter={label}
+              formatter={formatter}
               contentStyle={{ direction: direction.textDirection }}
             />
           )}
@@ -112,6 +123,7 @@ const LineChart = ({
         </ReLineChart>
       </ResponsiveContainer>
     </LtrScope>
+    </>
   );
 };
 

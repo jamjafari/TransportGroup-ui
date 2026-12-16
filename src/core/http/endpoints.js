@@ -1,6 +1,10 @@
 export const AUTH_ENDPOINTS = {
   LOGIN: '/auth/login',
 
+  CAPTCHA: '/auth/captcha',
+
+  CAPTCHA_REQUIRED: '/auth/captcha-required',
+
   LOGOUT: '/auth/logout',
 
   PROFILE: '/auth/profile',

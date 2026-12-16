@@ -14,6 +14,8 @@ export const ATTACHMENT_OWNER_TYPE = {
   INSURANCE: 10,
   INSPECTION: 11,
   TENANT: 12,
+  TRAFFIC_FINE: 13,
+  WAYBILL: 14,
 };
 
 // ✅ باید با AttachmentService.AllowedContentTypes در بک‌اند یکی باشد

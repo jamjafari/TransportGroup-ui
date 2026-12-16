@@ -7,6 +7,7 @@ import { hasErrors, validate } from "@/validation";
 import VendorGeneralSection from "../sections/VendorGeneralSection";
 
 import vendorSchema from "../validation/vendorSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   id: null,
@@ -50,6 +51,7 @@ const VendorForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="vendors" setFieldValue={setFieldValue} />
           <VendorGeneralSection
             values={values}
             errors={errors}

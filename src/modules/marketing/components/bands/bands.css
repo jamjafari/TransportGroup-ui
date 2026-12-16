@@ -1,0 +1,155 @@
+/* ✅ نوارهای تمام‌صفحه‌ی صفحه‌ی اول تجاری — برگرفته از طرح banners-export (Images/banners-export/index.html).
+   هر بخش یک صفحه‌ی کامل با رنگ خودش؛ در پایین، نوار خودروهای واقعی (تکرار افقی، 1x/2x/3x) روی کف هم‌رنگ بخش،
+   و در دو بخش آخر یک خودروی کارتونی که از یک سو به سوی دیگر می‌رود و برمی‌گردد (اتوبوس با دود، موتور باتورو با گرد و پرچم).
+   تصاویر در public/marketing/banners/. */
+
+.mk-band {
+  --bg: #1f2a36; --fg: #e8edf2; --muted: rgba(232,237,242,.82); --card: rgba(255,255,255,.08); --floor: rgba(255,255,255,.08);
+  --accent: #7fc4b8;
+  --strip-height: 35px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 76px);
+  min-height: calc(100svh - 76px);
+  background: var(--bg);
+  color: var(--fg);
+  scroll-margin-top: 76px;
+  overflow: hidden;
+}
+.mk-band--navy  { --bg: #1f2a36; --fg: #e8edf2; --muted: rgba(232,237,242,.82); --card: rgba(255,255,255,.08); --floor: rgba(255,255,255,.08); --accent: #7fc4b8; }
+.mk-band--sand  { --bg: #f2e8d5; --fg: #2b2118; --muted: rgba(43,33,24,.78);    --card: rgba(0,0,0,.06);         --floor: rgba(90,60,30,.16);    --accent: #1f6f63; }
+.mk-band--teal  { --bg: #0d4f52; --fg: #eaf7f6; --muted: rgba(234,247,246,.84); --card: rgba(255,255,255,.08); --floor: rgba(255,255,255,.08); --accent: #f5c46b; }
+.mk-band--wine  { --bg: #6a1d2f; --fg: #fbeef0; --muted: rgba(251,238,240,.84); --card: rgba(255,255,255,.08); --floor: rgba(255,255,255,.07); --accent: #ffcf8a; }
+.mk-band--slate { --bg: #33415c; --fg: #eef2f8; --muted: rgba(238,242,248,.84); --card: rgba(255,255,255,.08); --floor: rgba(255,255,255,.08); --accent: #9fd3ff; }
+
+/* ---------- نوار خودروها ---------- */
+.mk-strip {
+  position: relative;
+  width: 100%;
+  height: var(--strip-height);
+  flex-shrink: 0;
+  --floor-layer: linear-gradient(to bottom, transparent 45%, var(--floor) 100%);
+  background-repeat: repeat-x, no-repeat;
+  background-position: left bottom, left bottom;
+  background-size: auto 100%, 100% 100%;
+}
+.mk-strip::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: rgba(255,255,255,.6);
+  box-shadow: 0 -1px 3px rgba(255,255,255,.25);
+}
+.mk-strip--pickups { background-image: image-set(url("/marketing/banners/pickups@1x.webp") 1x, url("/marketing/banners/pickups@2x.webp") 2x, url("/marketing/banners/pickups@3x.webp") 3x), var(--floor-layer); }
+.mk-strip--trucks { background-image: image-set(url("/marketing/banners/trucks@1x.webp") 1x, url("/marketing/banners/trucks@2x.webp") 2x, url("/marketing/banners/trucks@3x.webp") 3x), var(--floor-layer); }
+.mk-strip--ambulances { background-image: image-set(url("/marketing/banners/ambulances@1x.webp") 1x, url("/marketing/banners/ambulances@2x.webp") 2x, url("/marketing/banners/ambulances@3x.webp") 3x), var(--floor-layer); }
+.mk-strip--buses { background-image: image-set(url("/marketing/banners/buses@1x.webp") 1x, url("/marketing/banners/buses@2x.webp") 2x, url("/marketing/banners/buses@3x.webp") 3x), var(--floor-layer); }
+.mk-strip--cars { background-image: image-set(url("/marketing/banners/cars@1x.webp") 1x, url("/marketing/banners/cars@2x.webp") 2x, url("/marketing/banners/cars@3x.webp") 3x), var(--floor-layer); }
+.mk-strip--motorcycles { background-image: image-set(url("/marketing/banners/motorcycles@1x.webp") 1x, url("/marketing/banners/motorcycles@2x.webp") 2x, url("/marketing/banners/motorcycles@3x.webp") 3x), var(--floor-layer); }
+
+/* ---------- خودروی متحرک ---------- */
+.mk-run {
+  --turn: cubic-bezier(.5, 0, .5, 1);
+  container-type: inline-size;
+  overflow-x: clip;
+  background-image: var(--floor-layer);
+  direction: ltr;
+}
+.mk-run__smoke { position: absolute; inset: 0; pointer-events: none; }
+.mk-run__puff {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #5e5e5e, #333 45%, #1c1c1c 75%, rgba(28,28,28,.6));
+  will-change: transform, opacity;
+}
+.mk-run__puff--light { background: radial-gradient(circle at 38% 34%, #8a8a8a, #555 50%, #3a3a3a 80%, rgba(58,58,58,.6)); }
+.mk-run__puff--dust { transform-origin: 50% 100%; background: radial-gradient(circle at 42% 38%, rgba(184,148,104,.9), rgba(150,114,74,.75) 50%, rgba(150,114,74,0) 72%); }
+.mk-run__puff--dust-light { background: radial-gradient(circle at 42% 38%, rgba(212,182,138,.9), rgba(180,146,102,.7) 50%, rgba(180,146,102,0) 72%); }
+.mk-run__grit { position: absolute; width: 1.3px; height: 1.3px; border-radius: 30%; background: #5c4430; will-change: transform, opacity; }
+.mk-run__road {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 5px;
+  background:
+    radial-gradient(2.4px 1.5px at 50% 45%, #a89886 55%, #7a6856 80%, transparent) 11px 0 / 47px 100%,
+    radial-gradient(1.7px 1.2px at 50% 60%, #8d7c69 60%, transparent) 3px 0 / 29px 100%,
+    radial-gradient(1.2px 1px at 50% 30%, #b3a390 60%, transparent) 0 0 / 17px 100%,
+    radial-gradient(.8px .8px at 50% 75%, #4e3b2b 60%, transparent) 6px 0 / 11px 100%,
+    linear-gradient(to bottom, #b48d60 0 .8px, #94704a .8px, #7a5838);
+  background-repeat: repeat-x;
+}
+.mk-run__drive { position: absolute; left: 0; bottom: 1.5px; width: var(--run-w); height: var(--run-h); animation: mk-run-drive 21.2s infinite; }
+.mk-run__turn { position: absolute; inset: 0; animation: mk-run-turn 21.2s infinite; }
+.mk-run__shadow { position: absolute; left: 4%; right: 2%; bottom: -1.5px; height: 3px; background: radial-gradient(closest-side, rgba(0,0,0,.5), transparent); }
+.mk-run__body { position: absolute; inset: 0; transform-origin: 50% 90%; animation: mk-run-bounce .46s ease-in-out infinite; }
+.mk-run__layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mk-run__wheel { position: absolute; translate: -50% -50%; animation: mk-run-spin .36s linear infinite; }
+.mk-run__exhaust { position: absolute; width: 0; height: 0; }
+
+.mk-run--bus { --run-w: 58.82px; --run-h: 32px; }
+.mk-run--bus .mk-run__crowd { transform-origin: 50% 30%; animation: mk-run-hop .34s cubic-bezier(.3, 0, .4, 1) infinite alternate; }
+.mk-run--bus .mk-run__rider { transform-origin: 49.8% 87.87%; animation: mk-run-sway .62s ease-in-out infinite alternate; }
+.mk-run--bus .mk-run__wheel--front { left: 26.5%; top: 88.24%; width: 6.82px; height: 6.82px; }
+.mk-run--bus .mk-run__wheel--rear  { left: 72.2%; top: 89.34%; width: 6.24px; height: 6.24px; }
+.mk-run--bus .mk-run__exhaust { left: 97.6%; top: 88.6%; }
+
+.mk-run--batoro { --run-w: 47.1px; --run-h: 32px; }
+.mk-run--batoro .mk-run__body { animation: mk-run-rumble .14s linear infinite; }
+.mk-run--batoro .mk-run__wheel { width: 10.75px; height: 10.75px; top: 24.9px; animation-duration: .26s; }
+.mk-run--batoro .mk-run__wheel--rear  { left: 38.72px; }
+.mk-run--batoro .mk-run__wheel--front { left: 6.59px; }
+.mk-run--batoro .mk-run__drive { bottom: 3.2px; }
+.mk-run__pole {
+  position: absolute; left: 42.1px; bottom: calc(var(--run-h) - 17.09px);
+  width: .8px; height: 29px; background: #2a2a2a; transform-origin: 50% 100%;
+  animation: mk-run-pole .5s ease-in-out infinite alternate;
+}
+.mk-run__flag { position: absolute; top: 0; left: 100%; width: 40px; height: 16px; background: var(--flag) 0 0 / 40px 16px; }
+.mk-run__flag.is-sliced { background: none; }
+.mk-run__flag--l { --flag: image-set(url("/marketing/banners/batoro-flag-l@1x.webp") 1x, url("/marketing/banners/batoro-flag-l@2x.webp") 2x, url("/marketing/banners/batoro-flag-l@3x.webp") 3x); animation: mk-run-face-l 21.2s infinite; }
+.mk-run__flag--r { --flag: image-set(url("/marketing/banners/batoro-flag-r@1x.webp") 1x, url("/marketing/banners/batoro-flag-r@2x.webp") 2x, url("/marketing/banners/batoro-flag-r@3x.webp") 3x); opacity: 0; animation: mk-run-face-r 21.2s infinite; }
+.mk-run__flag i { position: absolute; top: 0; height: 100%; background: var(--flag) 0 0 / 40px 16px; animation: mk-run-wave .55s ease-in-out infinite; }
+
+@keyframes mk-run-drive {
+  0%, 100% { transform: translateX(calc(100cqw - var(--run-w))); animation-timing-function: ease-in-out; }
+  47.17%, 50% { transform: translateX(0); animation-timing-function: ease-in-out; }
+  97.17% { transform: translateX(calc(100cqw - var(--run-w))); }
+}
+@keyframes mk-run-turn {
+  0%, 47.17%, 100% { transform: scaleX(1); animation-timing-function: var(--turn); }
+  48.58%, 98.58% { transform: translateY(-4px) scaleX(0); animation-timing-function: var(--turn); }
+  50%, 97.17% { transform: scaleX(-1); animation-timing-function: var(--turn); }
+}
+@keyframes mk-run-face-l { 0% { opacity: 1; animation-timing-function: step-end; } 48.58% { opacity: 0; animation-timing-function: step-end; } 98.58%, 100% { opacity: 1; } }
+@keyframes mk-run-face-r { 0% { opacity: 0; animation-timing-function: step-end; } 48.58% { opacity: 1; animation-timing-function: step-end; } 98.58%, 100% { opacity: 0; } }
+@keyframes mk-run-bounce { 0%, 100% { transform: translateY(0) rotate(0) scaleY(1); } 35% { transform: translateY(-.8px) rotate(-1.2deg) scaleY(1.02); } 70% { transform: translateY(.2px) rotate(.6deg) scaleY(.97); } }
+@keyframes mk-run-rumble { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-.35px) rotate(-.5deg); } 75% { transform: translateY(.15px) rotate(.3deg); } }
+@keyframes mk-run-hop { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-1.3px) rotate(1.2deg); } }
+@keyframes mk-run-sway { from { transform: rotate(-6deg); } to { transform: rotate(5deg); } }
+@keyframes mk-run-pole { from { transform: rotate(4deg); } to { transform: rotate(9deg); } }
+@keyframes mk-run-wave { 0%, 100% { transform: translateY(calc(var(--a) * -1)); filter: brightness(1.15); } 50% { transform: translateY(var(--a)); filter: brightness(.78); } }
+@keyframes mk-run-spin { to { transform: rotate(-360deg); } }
+
+/* ---------- ورود متن (از بالا، پایین یا دو سو) ---------- */
+.mk-fly {
+  opacity: 0;
+  transition: opacity 1.4s cubic-bezier(.2,.7,.2,1), transform 1.4s cubic-bezier(.2,.7,.2,1);
+  transition-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+.mk-fly--top    { transform: translateY(-90px); }
+.mk-fly--bottom { transform: translateY(90px); }
+.mk-fly--left   { transform: translateX(-140px); }
+.mk-fly--right  { transform: translateX(140px); }
+.mk-fly.is-in { opacity: 1; transform: none; }
+
+/* ---------- نشانه‌ی بخش بعد ---------- */
+@keyframes mk-cue { 0%, 100% { transform: translateY(0); opacity: .75; } 50% { transform: translateY(9px); opacity: 1; } }
+.mk-cue { animation: mk-cue 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-run *, .mk-cue { animation: none !important; }
+  .mk-fly { transition: none; opacity: 1; transform: none; }
+}

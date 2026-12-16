@@ -1,4 +1,5 @@
 import React, { memo, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import Grid from '@mui/material/Grid';
 
@@ -11,7 +12,7 @@ import {
 
 import { accidentSeverityOptions } from '../constants';
 import i18n from '@/i18n';
-import { formatNumber } from '@/utils';
+import { currencyName, formatNumber } from '@/utils';
 
 const AccidentDetailsSection = ({
   values,
@@ -20,6 +21,7 @@ const AccidentDetailsSection = ({
   setFieldValue,
   vehicles,
 }) => {
+  const { t } = useTranslation();
   const selectedVehicle = useMemo(
     () => vehicles.find((v) => v.id === values.vehicleId) || null,
     [vehicles, values.vehicleId],
@@ -73,7 +75,7 @@ const AccidentDetailsSection = ({
         <Grid size={{ xs: 12, md: 6 }}>
           <AppSwitch
             label="طرف مقابل داشته است؟"
-            checked={values.thirdPartyInvolved}
+            checked={!!values.thirdPartyInvolved}
             onChange={(e) =>
               setFieldValue('thirdPartyInvolved', e.target.checked)
             }
@@ -96,7 +98,7 @@ const AccidentDetailsSection = ({
           <AppTextField
             fullWidth
             type="number"
-            label="برآورد هزینه خسارت (تومان)"
+            label={t('برآورد هزینه خسارت ({{unit}})', { unit: currencyName() })}
             name="estimatedDamageCost"
             value={values.estimatedDamageCost}
             onChange={onChange}

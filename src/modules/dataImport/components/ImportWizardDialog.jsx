@@ -1,4 +1,5 @@
 import { memo, useCallback, useState } from 'react';
+import { LargerTextScope } from '@/components/common/utility';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -189,101 +190,103 @@ const ImportWizardDialog = ({ open, entityType, onClose, onImported }) => {
   };
 
   return (
-    <>
-      <Dialog
-        open={open}
-        onClose={handleClose}
-        fullWidth
-        fullScreen={compact}
-        maxWidth={state.step === PREVIEW ? 'lg' : 'md'}
-      >
-        <DialogTitle>
-          <Box display="flex" justifyContent="space-between" alignItems="center">
-            <Typography variant="h6" fontWeight={600}>
-              {t('ورود {{type}} از اکسل', { type: t(type?.title ?? '') })}
-            </Typography>
-            <IconButton onClick={handleClose} aria-label={t('بستن')} disabled={state.busy}>
-              <CloseIcon />
-            </IconButton>
-          </Box>
-        </DialogTitle>
-
-        <DialogContent dividers>
-          <Stepper activeStep={state.step} alternativeLabel={!compact} sx={{ mb: 3 }}>
-            {STEPS.map((label, index) => (
-              <Step key={label} completed={state.step > index || state.step === RESULT}>
-                <StepLabel>{compact && index !== state.step ? '' : t(label)}</StepLabel>
-              </Step>
-            ))}
-          </Stepper>
-
-          {state.step === UPLOAD && (
-            <ImportUploadStep
-              typeTitle={type?.title}
-              uploading={state.busy}
-              error={state.error}
-              onUpload={handleUpload}
-              templateLoading={downloading}
-              onDownloadTemplate={() =>
-                download(() => downloadTemplate(entityType, `${t(type?.title ?? '')} - ${t('قالب')}.xlsx`))
-              }
-            />
-          )}
-
-          {state.step !== UPLOAD && state.error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {state.error}
-            </Alert>
-          )}
-
-          {state.step === MAPPING && state.preview && (
-            <ImportMappingStep
-              columns={state.preview.columns}
-              fileHeaders={state.preview.fileHeaders}
-              mapping={state.mapping}
-              onChange={(mapping) => patch({ mapping })}
-            />
-          )}
-
-          {state.step === PREVIEW && state.preview && (
-            <ImportPreviewStep
-              key={state.preview.batchId + ':' + state.preview.errorRows}
-              preview={state.preview}
-              errorReportLoading={downloading}
-              onDownloadErrors={() => download(() => downloadErrorReport(state.preview.batchId))}
-            />
-          )}
-
-          {state.step === RESULT && (
-            <Box textAlign="center" py={4}>
-              <CheckCircleOutlineIcon sx={{ fontSize: 64, color: 'success.main' }} />
-              <Typography variant="h6" fontWeight={700} sx={{ mt: 1 }}>
-                {t('{{count}} ردیف با موفقیت ثبت شد.', { count: state.importedRows })}
+    <LargerTextScope>
+      <>
+        <Dialog
+          open={open}
+          onClose={handleClose}
+          fullWidth
+          fullScreen={compact}
+          maxWidth={state.step === PREVIEW ? 'lg' : 'md'}
+        >
+          <DialogTitle>
+            <Box display="flex" justifyContent="space-between" alignItems="center">
+              <Typography variant="h6" fontWeight={600}>
+                {t('ورود {{type}} از اکسل', { type: t(type?.title ?? '') })}
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                {t('سابقه‌ی این ورود اطلاعات در صفحه‌ی «سابقه ورود اطلاعات» قابل مشاهده است.')}
-              </Typography>
+              <IconButton onClick={handleClose} aria-label={t('بستن')} disabled={state.busy}>
+                <CloseIcon />
+              </IconButton>
             </Box>
-          )}
-        </DialogContent>
+          </DialogTitle>
 
-        <DialogActions sx={{ flexWrap: 'wrap', gap: 1 }}>{renderActions()}</DialogActions>
-      </Dialog>
+          <DialogContent dividers>
+            <Stepper activeStep={state.step} alternativeLabel={!compact} sx={{ mb: 3 }}>
+              {STEPS.map((label, index) => (
+                <Step key={label} completed={state.step > index || state.step === RESULT}>
+                  <StepLabel>{compact && index !== state.step ? '' : t(label)}</StepLabel>
+                </Step>
+              ))}
+            </Stepper>
 
-      <ConfirmDialog
-        open={confirmOpen}
-        title="تأیید ورود اطلاعات"
-        message={t('{{count}} رکورد {{type}} در یک مرحله ذخیره می‌شود. ادامه می‌دهید؟', {
-          count: state.preview?.validRows ?? 0,
-          type: t(type?.title ?? ''),
-        })}
-        confirmText="تأیید و ذخیره"
-        cancelText="انصراف"
-        severity="info"
-        onConfirm={handleCommit}
-        onCancel={() => setConfirmOpen(false)}
-      />
-    </>
+            {state.step === UPLOAD && (
+              <ImportUploadStep
+                typeTitle={type?.title}
+                uploading={state.busy}
+                error={state.error}
+                onUpload={handleUpload}
+                templateLoading={downloading}
+                onDownloadTemplate={() =>
+                  download(() => downloadTemplate(entityType, `${t(type?.title ?? '')} - ${t('قالب')}.xlsx`))
+                }
+              />
+            )}
+
+            {state.step !== UPLOAD && state.error && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {state.error}
+              </Alert>
+            )}
+
+            {state.step === MAPPING && state.preview && (
+              <ImportMappingStep
+                columns={state.preview.columns}
+                fileHeaders={state.preview.fileHeaders}
+                mapping={state.mapping}
+                onChange={(mapping) => patch({ mapping })}
+              />
+            )}
+
+            {state.step === PREVIEW && state.preview && (
+              <ImportPreviewStep
+                key={state.preview.batchId + ':' + state.preview.errorRows}
+                preview={state.preview}
+                errorReportLoading={downloading}
+                onDownloadErrors={() => download(() => downloadErrorReport(state.preview.batchId))}
+              />
+            )}
+
+            {state.step === RESULT && (
+              <Box textAlign="center" py={4}>
+                <CheckCircleOutlineIcon sx={{ fontSize: 64, color: 'success.main' }} />
+                <Typography variant="h6" fontWeight={700} sx={{ mt: 1 }}>
+                  {t('{{count}} ردیف با موفقیت ثبت شد.', { count: state.importedRows })}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                  {t('سابقه‌ی این ورود اطلاعات در صفحه‌ی «سابقه ورود اطلاعات» قابل مشاهده است.')}
+                </Typography>
+              </Box>
+            )}
+          </DialogContent>
+
+          <DialogActions sx={{ flexWrap: 'wrap', gap: 1 }}>{renderActions()}</DialogActions>
+        </Dialog>
+
+        <ConfirmDialog
+          open={confirmOpen}
+          title="تأیید ورود اطلاعات"
+          message={t('{{count}} رکورد {{type}} در یک مرحله ذخیره می‌شود. ادامه می‌دهید؟', {
+            count: state.preview?.validRows ?? 0,
+            type: t(type?.title ?? ''),
+          })}
+          confirmText="تأیید و ذخیره"
+          cancelText="انصراف"
+          severity="info"
+          onConfirm={handleCommit}
+          onCancel={() => setConfirmOpen(false)}
+        />
+      </>
+    </LargerTextScope>
   );
 };
 

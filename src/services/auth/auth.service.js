@@ -9,6 +9,15 @@ class AuthService extends BaseApiService {
     return this.post(AUTH_ENDPOINTS.LOGIN, data);
   }
 
+  // ✅ کد امنیتی ورود
+  captcha() {
+    return this.get(AUTH_ENDPOINTS.CAPTCHA);
+  }
+
+  captchaRequired() {
+    return this.get(AUTH_ENDPOINTS.CAPTCHA_REQUIRED);
+  }
+
   logout() {
     return this.post(AUTH_ENDPOINTS.LOGOUT);
   }

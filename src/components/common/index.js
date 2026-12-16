@@ -75,3 +75,6 @@ export * from './inputs';
 
 export * from './utility';
 export * from './attachments';
+
+/* Plate (نمایش پلاک ایران) */
+export * from './plate';

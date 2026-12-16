@@ -6,6 +6,7 @@ import useLatestActivitiesReport from "./hooks/useLatestActivitiesReport";
 import { formatJalaliDate } from "@/utils";
 import { getStatusLabel } from "@/utils/statusLabels"; // ✅ اضافه شد
 import { useTranslatedColumns } from "../../../../../hooks";
+import { plateColumn } from "@/components/common/plate";
 const LatestActivitiesReportTable = () => {
   const { data, loading } = useLatestActivitiesReport();
 
@@ -35,7 +36,7 @@ const LatestActivitiesReportTable = () => {
     },
 
     {
-      field: "vehicleName",
+      ...plateColumn({ field: "vehicleName" }),
       headerName: "خودرو",
       flex: 1,
     },

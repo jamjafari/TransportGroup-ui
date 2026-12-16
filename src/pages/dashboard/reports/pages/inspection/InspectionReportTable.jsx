@@ -8,6 +8,7 @@ import { ATTACHMENT_OWNER_TYPE } from "@/constants/attachmentTypes";
 import { getStatusLabel } from "@/utils/statusLabels"; // ✅ اضافه شد
 import { useTranslatedColumns } from "../../../../../hooks";
 import i18n from '@/i18n';
+import { plateColumn } from "@/components/common/plate";
 const InspectionReportTable = ({ rows = [], loading }) => {
   const inspectionStatus = useCallback((value) => {
     switch (Number(value)) {
@@ -29,7 +30,7 @@ const InspectionReportTable = ({ rows = [], loading }) => {
     return row.computedStatus === "Valid" ? "Active" : row.computedStatus;
   };
   const baseColumns = [
-    { field: "plateNumber", headerName: "خودرو", flex: 1 },
+    plateColumn({ field: "plateNumber", headerName: "خودرو", flex: 1 }),
     { field: "vendorName", headerName: "شرکت بیمه", flex: 1 },
 
     { field: "certificateNumber", headerName: "شماره بیمه‌نامه", flex: 1 },

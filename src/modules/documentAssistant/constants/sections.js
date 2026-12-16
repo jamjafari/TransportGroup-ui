@@ -13,6 +13,7 @@ import { getInsurances } from '@/modules/insurances/api/insuranceApi';
 import { getInspections } from '@/modules/fleet/inspections/api/inspectionApi';
 import { getVendors } from '@/modules/vendors/api/vendorApi';
 import { getTires } from '@/modules/Tires/api/tireApi';
+import { getWaybills } from '@/modules/waybills/api/waybillApi';
 import { formatDate } from '@/utils';
 
 // مقایسه بدون فاصله، خط تیره و حروف کوچک/بزرگ: «12ب345-67» == «12 ب 345 67»
@@ -65,6 +66,22 @@ const invoiceSection = ({ key, label, ownerType, module, editPath, load, dateFie
 });
 
 export const SECTIONS = {
+  // بارنامه (افزونه‌ی سازمان؛ فقط وقتی سوپرادمین برای سازمان روشن کرده باشد)
+  waybills: {
+    key: 'waybills',
+    label: 'بارنامه‌ها',
+    ownerType: ATTACHMENT_OWNER_TYPE.WAYBILL,
+    module: 'Waybill',
+    feature: 'waybills',
+    category: 6,
+    editPath: (id) => `/waybills/edit/${id}`,
+    load: getWaybills,
+    recordLabel: (r) =>
+      [r.waybillNumber, r.plateNumber, [r.origin, r.destination].filter(Boolean).join(' ← '), formatDate(r.issueDate)]
+        .filter(Boolean)
+        .join(' — '),
+    match: (r, f) => (f.waybillNumber && squash(r.waybillNumber) === squash(f.waybillNumber) ? 'شماره بارنامه' : null),
+  },
   // فاکتور خرید لاستیک ⇐ لاستیک جدید (مشخصات لاستیک در فاکتور نیست؛ کاربر وارد می‌کند)
   tires: {
     key: 'tires',
@@ -170,6 +187,8 @@ export const sectionsFor = (documentType, fields = {}) => {
       return [vehicleSection(3)];
     case 'vehicle_card':
       return [vehicleSection(4)];
+    case 'waybill':
+      return [SECTIONS.waybills];
     case 'invoice': {
       const order = { fuel: 'fuelRecords', service: 'services', tire: 'tires' }[fields.kind] ?? 'expenses';
       const all = [SECTIONS.expenses, SECTIONS.services, SECTIONS.tires, SECTIONS.fuelRecords];
@@ -181,10 +200,13 @@ export const sectionsFor = (documentType, fields = {}) => {
 };
 
 // کاربر به پیوست‌کردن در این بخش دسترسی دارد؟ (همان قاعده‌ی سرور: Create یا Edit)
-export const canUseSection = (can, section) => can(`${section.module}.Create`) || can(`${section.module}.Edit`);
+// بخش افزونه‌ای (بارنامه) فقط وقتی برای سازمان روشن است
+export const canUseSection = (can, section, tenant) =>
+  (section.feature !== 'waybills' || !!tenant?.waybillsEnabled) &&
+  (can(`${section.module}.Create`) || can(`${section.module}.Edit`));
 
 // همه‌ی بخش‌ها (برای تصمیم نمایش دکمه‌ی دستیار)
-export const ALL_SECTION_MODULES = ['Vehicle', 'Driver', 'Expense', 'VehicleService', 'FuelRecord', 'Accident', 'Tire'];
+export const ALL_SECTION_MODULES = ['Vehicle', 'Driver', 'Expense', 'VehicleService', 'FuelRecord', 'Accident', 'Tire', 'Waybill'];
 
 // ---------------------------------------------------------------- به‌روزرسانی مشخصات خودرو
 

@@ -1,23 +1,24 @@
-import React, { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Stack from "@mui/material/Stack";
 
 import { AppForm, AppFormActions, AppButton } from "@/components";
 import { hasErrors, validate } from "@/validation";
 
-import MissionGeneralSection from "../sections/MissionGeneralSection";
-import MissionLocationSection from "../sections/MissionLocationSection";
-import MissionStartEndSection from "../sections/MissionStartEndSection";
+import MissionFormFields from "./MissionFormFields";
 
 import useMissionVehicles from "../hooks/useMissionVehicles";
 import useMissionDriver from "../hooks/useMissionDriver";
 
-import { sanitizeNumericFields } from "@/utils";
-
-import missionSchema from "../validation/missionSchema";
+import missionSchema from "../Validation/missionSchema";
+import { MISSION_TRIP_TYPE } from "../constants";
+import toMissionPayload from "../utils/toMissionPayload";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   vehicleId: null,
   driverId: null,
+  // ✅ پیش‌فرض: رفت و برگشت (رایج‌ترین مأموریت سازمانی)
+  tripType: MISSION_TRIP_TYPE.ROUND_TRIP,
   originLocationId: null,
   destinationLocationId: null,
   startDate: null,
@@ -28,6 +29,8 @@ const defaultValues = {
   endOdometerKm: null,
   description: "",
   distanceKm: null,
+  // مسیر انتخابی از گزینه‌های موتور مسیریابی (۰ = پیشنهادی)
+  plannedRouteIndex: null,
   status: null,
 };
 
@@ -46,19 +49,19 @@ const MissionForm = ({ initialValues = defaultValues, onSubmit }) => {
     getDrivers();
   }, [getVehicles, getDrivers]);
 
+  // اشکال خودرو/راننده‌ی انتخاب‌شده (در مأموریت دیگر، غیرفعال) — از MissionFormFields
+  const resourceErrorsRef = useRef({});
+  const handleResourceErrors = useCallback((value) => {
+    resourceErrorsRef.current = value;
+  }, []);
+
   const handleValidatedSubmit = useCallback(
     (values) => {
-      const validationErrors = validate(missionSchema, values);
+      const validationErrors = { ...validate(missionSchema, values), ...resourceErrorsRef.current };
       setErrors(validationErrors);
 
       if (!hasErrors(validationErrors)) {
-        onSubmit?.(
-          sanitizeNumericFields(values, [
-            "startOdometerKm",
-            "endOdometerKm",
-            "distanceKm",
-          ]),
-        );
+        onSubmit?.(toMissionPayload(values));
       }
     },
     [onSubmit],
@@ -72,31 +75,17 @@ const MissionForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
-          <MissionGeneralSection
+          <ConversationalEntryPanel formKey="missions" setFieldValue={setFieldValue} />
+          <MissionFormFields
             values={values}
             errors={errors}
-            onChange={handleChange}
+            handleChange={handleChange}
             setFieldValue={setFieldValue}
             vehicles={vehicles}
             vehiclesLoading={vehiclesLoading}
             drivers={drivers}
             driversLoading={driversLoading}
-            divider
-          />
-
-          <MissionLocationSection
-            values={values}
-            errors={errors}
-            onChange={handleChange}
-            setFieldValue={setFieldValue}
-          />
-
-          <MissionStartEndSection
-            values={values}
-            errors={errors}
-            onChange={handleChange}
-            setFieldValue={setFieldValue}
-            vehicles={vehicles}
+            onResourceErrors={handleResourceErrors}
           />
 
           <AppFormActions align="flex-end" spacing={2} divider>

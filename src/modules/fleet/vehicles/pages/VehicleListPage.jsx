@@ -15,6 +15,7 @@ import {
 } from "../constants";
 import { gregorianYearToJalali, formatJalaliDate } from "@/utils";
 import { useTranslation } from "react-i18next";
+import { plateColumn } from "@/components/common/plate";
 const VehicleListPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -50,7 +51,7 @@ const VehicleListPage = () => {
 
   const baseColumns = useMemo(
     () => [
-      { field: "plateNumber", headerName: "شماره پلاک", width: 140 },
+      plateColumn({ field: "plateNumber", headerName: "شماره پلاک", width: 160 }),
       { field: "brand", headerName: "برند", width: 120 },
       { field: "model", headerName: "مدل", width: 120 },
       {

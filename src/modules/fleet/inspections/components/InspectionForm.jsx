@@ -13,6 +13,7 @@ import * as vendorApi from "@/modules/vendors/api/vendorApi"; // مسیر رو �
 import { sanitizeNumericFields } from "@/utils";
 
 import inspectionSchema from "../schemas/inspectionSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   vehicleId: null,
@@ -69,6 +70,7 @@ const InspectionForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="inspections" setFieldValue={setFieldValue} />
           <InspectionGeneralSection
             values={values}
             errors={errors}

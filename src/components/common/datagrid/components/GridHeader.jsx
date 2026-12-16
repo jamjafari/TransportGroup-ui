@@ -30,6 +30,10 @@ const GridHeader = ({
 
   stickyHeader = false,
 
+  headerLines = 1,
+
+  headerFontSize,
+
   sortField,
 
   sortDirection,
@@ -98,6 +102,8 @@ const GridHeader = ({
                 px: 1.5,
                 // ✅ مقیاس مشترک theme/typography.js (اندازه‌ی قبلی 1.3rem ≈ 21px حفظ شده)
                 typography: 'tableHeader',
+                // عنوان فشرده (داشبورد): قلم کوچک‌تر و حاشیه‌ی افقی کمتر
+                ...(headerFontSize ? { fontSize: headerFontSize, lineHeight: 1.35, px: 1 } : null),
 
                 position: stickyHeader ? 'sticky' : 'static',
 
@@ -131,7 +137,7 @@ const GridHeader = ({
                     sx={{ minWidth: 0, maxWidth: '100%' }}
                   >
                     {/* ✅ عنوان بلند ⇐ حروف اول در یک خط + عنوان کامل در tooltip */}
-                    <GridHeaderLabel text={tr(column.headerName)} />
+                    <GridHeaderLabel text={tr(column.headerName)} maxLines={headerLines} />
                   </TableSortLabel>
                 </Box>
 
@@ -145,7 +151,9 @@ const GridHeader = ({
                     <FilterAltOutlinedIcon fontSize="small" />
                   )}
 
-                  {column.menu !== false && (
+                  {/* ✅ دکمه‌ی ⋮ هنوز کاری انجام نمی‌دهد (onColumnMenu وصل نیست) و ~۳۰px از عنوان هر ستون
+                      را می‌گرفت؛ فقط وقتی ستون صریحاً menu: true بخواهد نمایش داده می‌شود */}
+                  {column.menu === true && (
                     <IconButton size="small">
                       <MoreVertIcon fontSize="small" />
                     </IconButton>

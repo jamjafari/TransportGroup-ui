@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { LargerTextScope } from '@/components/common/utility';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -320,108 +321,110 @@ const ExcelAssistantPage = () => {
   };
 
   return (
-    <Box sx={{ maxWidth: 1200, mx: 'auto', py: 3 }}>
-      <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>
-        {t('دستیار هوشمند ورود اطلاعات')}
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        {t('فایل‌های اکسل با هر ساختاری را بارگذاری کنید؛ دستیار ستون‌ها و روابط را تشخیص می‌دهد و پس از تأیید شما ذخیره می‌کند.')}
-      </Typography>
+    <LargerTextScope>
+      <Box sx={{ maxWidth: 1200, mx: 'auto', py: 3 }}>
+        <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>
+          {t('دستیار هوشمند ورود اطلاعات')}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          {t('فایل‌های اکسل با هر ساختاری را بارگذاری کنید؛ دستیار ستون‌ها و روابط را تشخیص می‌دهد و پس از تأیید شما ذخیره می‌کند.')}
+        </Typography>
 
-      <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ mb: 2 }}>
-        <Tab value="assistant" label={t('ورود اطلاعات')} />
-        <Tab value="history" label={t('سابقه')} />
-      </Tabs>
+        <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ mb: 2 }}>
+          <Tab value="assistant" label={t('ورود اطلاعات')} />
+          <Tab value="history" label={t('سابقه')} />
+        </Tabs>
 
-      {tab === 'history' ? (
-        <HistoryPanel
-          onResume={(id) => {
-            setTab('assistant');
-            setSearchParams({ session: String(id) }, { replace: true });
-          }}
-        />
-      ) : (
-        <Card variant="outlined">
-          <CardContent>
-            <Stepper activeStep={step} alternativeLabel={!compact} orientation={compact ? 'vertical' : 'horizontal'} sx={{ mb: 3 }}>
-              {STEPS.map((label, index) => (
-                <Step key={label} completed={step > index || (step === STEP.RESULT && result?.status === SESSION_STATUS.COMMITTED)}>
-                  <StepLabel>{compact && index !== step ? '' : t(label)}</StepLabel>
-                </Step>
-              ))}
-            </Stepper>
+        {tab === 'history' ? (
+          <HistoryPanel
+            onResume={(id) => {
+              setTab('assistant');
+              setSearchParams({ session: String(id) }, { replace: true });
+            }}
+          />
+        ) : (
+          <Card variant="outlined">
+            <CardContent>
+              <Stepper activeStep={step} alternativeLabel={!compact} orientation={compact ? 'vertical' : 'horizontal'} sx={{ mb: 3 }}>
+                {STEPS.map((label, index) => (
+                  <Step key={label} completed={step > index || (step === STEP.RESULT && result?.status === SESSION_STATUS.COMMITTED)}>
+                    <StepLabel>{compact && index !== step ? '' : t(label)}</StepLabel>
+                  </Step>
+                ))}
+              </Stepper>
 
-            {error && (
-              <Alert severity="error" sx={{ mb: 2 }}>
-                {error}
-              </Alert>
-            )}
-            {notice && (
-              <Alert severity="success" sx={{ mb: 2 }}>
-                {notice}
-              </Alert>
-            )}
+              {error && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                  {error}
+                </Alert>
+              )}
+              {notice && (
+                <Alert severity="success" sx={{ mb: 2 }}>
+                  {notice}
+                </Alert>
+              )}
 
-            {renderStep()}
+              {renderStep()}
 
-            <Stack direction="row" spacing={1} justifyContent="space-between" flexWrap="wrap" useFlexGap sx={{ mt: 3 }}>
-              <Stack direction="row" spacing={1}>
-                {step > STEP.UPLOAD && step < STEP.RESULT && (
-                  <Button disabled={busy} onClick={() => setStep((s) => s - 1)}>
-                    {t('قبلی')}
+              <Stack direction="row" spacing={1} justifyContent="space-between" flexWrap="wrap" useFlexGap sx={{ mt: 3 }}>
+                <Stack direction="row" spacing={1}>
+                  {step > STEP.UPLOAD && step < STEP.RESULT && (
+                    <Button disabled={busy} onClick={() => setStep((s) => s - 1)}>
+                      {t('قبلی')}
+                    </Button>
+                  )}
+                  {open && (
+                    <Button color="error" disabled={busy} onClick={() => setCancelOpen(true)}>
+                      {t('لغو ورود')}
+                    </Button>
+                  )}
+                </Stack>
+
+                {step < STEP.CONFIRM && (
+                  <Button variant="contained" onClick={next} disabled={!canNext}>
+                    {busy ? <CircularProgress size={22} color="inherit" /> : t(nextLabel)}
                   </Button>
                 )}
-                {open && (
-                  <Button color="error" disabled={busy} onClick={() => setCancelOpen(true)}>
-                    {t('لغو ورود')}
+                {step === STEP.CONFIRM && (
+                  <Button variant="contained" color="success" onClick={openConfirm} disabled={busy || !validation?.canConfirm}>
+                    {busy ? <CircularProgress size={22} color="inherit" /> : t('تأیید و ذخیره')}
+                  </Button>
+                )}
+                {step === STEP.RESULT && (
+                  <Button variant="contained" onClick={reset}>
+                    {t('ورود جدید')}
                   </Button>
                 )}
               </Stack>
+            </CardContent>
+          </Card>
+        )}
 
-              {step < STEP.CONFIRM && (
-                <Button variant="contained" onClick={next} disabled={!canNext}>
-                  {busy ? <CircularProgress size={22} color="inherit" /> : t(nextLabel)}
-                </Button>
-              )}
-              {step === STEP.CONFIRM && (
-                <Button variant="contained" color="success" onClick={openConfirm} disabled={busy || !validation?.canConfirm}>
-                  {busy ? <CircularProgress size={22} color="inherit" /> : t('تأیید و ذخیره')}
-                </Button>
-              )}
-              {step === STEP.RESULT && (
-                <Button variant="contained" onClick={reset}>
-                  {t('ورود جدید')}
-                </Button>
-              )}
-            </Stack>
-          </CardContent>
-        </Card>
-      )}
+        <ConfirmDialog
+          open={confirmOpen}
+          title="تأیید ورود اطلاعات"
+          message={t('{{count}} رکورد در یک مرحله ذخیره می‌شود. این کار قابل بازگشت خودکار نیست. ادامه می‌دهید؟', {
+            count: validation?.summary.validRecords ?? 0,
+          })}
+          confirmText="تأیید و ذخیره"
+          cancelText="انصراف"
+          severity="info"
+          onConfirm={confirm}
+          onCancel={() => setConfirmOpen(false)}
+        />
 
-      <ConfirmDialog
-        open={confirmOpen}
-        title="تأیید ورود اطلاعات"
-        message={t('{{count}} رکورد در یک مرحله ذخیره می‌شود. این کار قابل بازگشت خودکار نیست. ادامه می‌دهید؟', {
-          count: validation?.summary.validRecords ?? 0,
-        })}
-        confirmText="تأیید و ذخیره"
-        cancelText="انصراف"
-        severity="info"
-        onConfirm={confirm}
-        onCancel={() => setConfirmOpen(false)}
-      />
-
-      <ConfirmDialog
-        open={cancelOpen}
-        title="لغو ورود اطلاعات"
-        message={t('جلسه بسته و فایل‌های بارگذاری‌شده حذف می‌شوند. هیچ اطلاعاتی ذخیره نشده است.')}
-        confirmText="لغو ورود"
-        cancelText="بازگشت"
-        severity="error"
-        onConfirm={cancel}
-        onCancel={() => setCancelOpen(false)}
-      />
-    </Box>
+        <ConfirmDialog
+          open={cancelOpen}
+          title="لغو ورود اطلاعات"
+          message={t('جلسه بسته و فایل‌های بارگذاری‌شده حذف می‌شوند. هیچ اطلاعاتی ذخیره نشده است.')}
+          confirmText="لغو ورود"
+          cancelText="بازگشت"
+          severity="error"
+          onConfirm={cancel}
+          onCancel={() => setCancelOpen(false)}
+        />
+      </Box>
+    </LargerTextScope>
   );
 };
 

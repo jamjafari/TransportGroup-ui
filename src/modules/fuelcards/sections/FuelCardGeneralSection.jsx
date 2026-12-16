@@ -49,6 +49,7 @@ const FuelCardGeneralSection = ({
 
         <Grid size={{ xs: 12, md: 6 }}>
           <AppAutocompleteform
+            plate
             fullWidth
             required
             label="پلاک خودرو"

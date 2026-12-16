@@ -1,51 +1,54 @@
-import { apiClient } from '@/services';
+import { dashboardClient } from './dashboardSource';
 
 export const getDashboardSummary = async () => {
-  return await apiClient.get('/dashboard/summary');
+  return await dashboardClient().get('/dashboard/summary');
 };
 
 export const getDashboardAlerts = async () => {
-  return await apiClient.get('/dashboard/alerts');
+  return await dashboardClient().get('/dashboard/alerts');
 };
 export const getMonthlyExpense = async () => {
-  return await apiClient.get('/dashboard/monthly-expense');
+  return await dashboardClient().get('/dashboard/monthly-expense');
 };
 export const getExpensesRaw = async () => {
-  return await apiClient.get('/dashboard/expenses');
+  return await dashboardClient().get('/dashboard/expenses');
 };
 export const getFuelConsumptionRaw = async () => {
-  return await apiClient.get('/dashboard/fuelrecords');
+  return await dashboardClient().get('/dashboard/fuelrecords');
 };
 export const getMissionsRaw = async () => {
-  return await apiClient.get('/dashboard/missions');
+  return await dashboardClient().get('/dashboard/missions');
 };
 export const getMonthlyDistance = async () => {
-  return await apiClient.get('/dashboard/missions');
+  return await dashboardClient().get('/dashboard/missions');
 };
 export const getVehiclesDashboard = async () => {
-  return await apiClient.get('/dashboard/vehicles');
+  return await dashboardClient().get('/dashboard/vehicles');
 };
 export const getDriversDashboard = async () => {
-  return await apiClient.get('/dashboard/drivers');
+  return await dashboardClient().get('/dashboard/drivers');
 };
 export const getExpenseDashborad = async () => {
-  return await apiClient.get('/dashboard/expenseDashboard');
+  return await dashboardClient().get('/dashboard/expenseDashboard');
 };
 export const getMissionsDashboard = async () => {
-  return await apiClient.get('/dashboard/missionDashboard');
+  return await dashboardClient().get('/dashboard/missionDashboard');
 };
 
 export const getFuelRecoredDashboard = async () => {
-  return await apiClient.get('/dashboard/fuelRecoredDashboard');
+  return await dashboardClient().get('/dashboard/fuelRecoredDashboard');
 };
 export const getServiceDashboard = async () => {
-  return await apiClient.get('/dashboard/seviceDashboard');
+  return await dashboardClient().get('/dashboard/seviceDashboard');
+};
+export const getTrafficFinesRaw = async () => {
+  return await dashboardClient().get('/dashboard/traffic-fines');
 };
 export const getComplianceAlerts = async () => {
-  return await apiClient.get('/dashboard/compliance-alerts');
+  return await dashboardClient().get('/dashboard/compliance-alerts');
 };
 export const getLatestActivities = async (take = 20) => {
-  return await apiClient.get('/dashboard/latest-activities', {
+  return await dashboardClient().get('/dashboard/latest-activities', {
     params: { take },
   });
 };

@@ -22,7 +22,7 @@ const ExpenseChart = ({
   const chart = useExpenseChart();
 
   return (
-    <AreaChartWidget
+    <AreaChartWidget money
       title={title ? t(title) : t(chart.title)}
 
       subtitle={subtitle ? t(subtitle) : t(chart.subtitle)}

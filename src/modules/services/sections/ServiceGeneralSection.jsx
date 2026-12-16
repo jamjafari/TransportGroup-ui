@@ -1,8 +1,9 @@
 import { memo, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import Grid from '@mui/material/Grid';
 import i18n from '@/i18n';
-import { formatNumber } from '@/utils';
+import { currencyName, formatNumber } from '@/utils';
 
 import {
   AppFormSection,
@@ -22,6 +23,7 @@ const ServiceGeneralSection = ({
   serviceTypes,
   serviceTypesLoading,
 }) => {
+  const { t } = useTranslation();
   const selectedVehicle = useMemo(
     () => vehicles.find((v) => v.id === values.vehicleId) || null,
     [vehicles, values.vehicleId],
@@ -35,6 +37,7 @@ const ServiceGeneralSection = ({
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }}>
           <AppAutocompleteform
+            plate
             fullWidth
             required
             label="پلاک خودرو"
@@ -127,7 +130,7 @@ const ServiceGeneralSection = ({
           <AppTextField
             fullWidth
             type="number"
-            label="هزینه (تومان)"
+            label={t('هزینه ({{unit}})', { unit: currencyName() })}
             name="cost"
             value={values.cost}
             onChange={onChange}

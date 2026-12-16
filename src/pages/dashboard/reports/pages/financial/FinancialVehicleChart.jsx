@@ -17,7 +17,7 @@ const FinancialVehicleChart = ({
         {t('هزینه های هر خودرو')}
       </Typography>
 
-      <BarChart
+      <BarChart money
         categories={data.categories}
         series={data.series}
         tooltip

@@ -7,6 +7,7 @@ import { hasErrors, validate } from "@/validation";
 import ServiceTypeGeneralSection from "../sections/ServiceTypeGeneralSection";
 
 import serviceTypeSchema from "../validation/serviceTypeSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   code: "",
@@ -46,6 +47,7 @@ const ServiceTypeForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="servicetypes" setFieldValue={setFieldValue} />
           <ServiceTypeGeneralSection
             values={values}
             errors={errors}

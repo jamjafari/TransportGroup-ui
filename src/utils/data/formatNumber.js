@@ -21,5 +21,4 @@ export const formatNumber = (value, options) => {
   return number.toLocaleString(getDateLocale().numberLocale, options);
 };
 
-export const formatCurrency = (value) =>
-  formatNumber(value, { maximumFractionDigits: 0 });
+// مبالغ پولی: utils/data/currency.js (formatMoney، formatScaled، formatMoneyExact، formatCurrency)

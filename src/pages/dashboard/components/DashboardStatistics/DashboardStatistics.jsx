@@ -27,7 +27,7 @@ const DashboardStatistics = () => {
   return (
     <DashboardSection title="آمار ناوگان">
       <DashboardGrid>
-        <DashboardColumn xl={3}>
+        <DashboardColumn xs={12} sm={6} md={6} lg={12} xl={12}>
           <AppMiniStat
             title="خودروها"
 
@@ -39,7 +39,7 @@ const DashboardStatistics = () => {
           />
         </DashboardColumn>
 
-        <DashboardColumn xl={3}>
+        <DashboardColumn xs={12} sm={6} md={6} lg={12} xl={12}>
           <AppMiniStat
             title="راننده ها"
 
@@ -51,7 +51,7 @@ const DashboardStatistics = () => {
           />
         </DashboardColumn>
 
-        <DashboardColumn xl={3}>
+        <DashboardColumn xs={12} sm={6} md={6} lg={12} xl={12}>
           <AppMiniStat
             title="ماموریت"
 
@@ -63,7 +63,7 @@ const DashboardStatistics = () => {
           />
         </DashboardColumn>
 
-        <DashboardColumn xl={3}>
+        <DashboardColumn xs={12} sm={6} md={6} lg={12} xl={12}>
           <AppMiniStat
             title="هزینه ها"
 

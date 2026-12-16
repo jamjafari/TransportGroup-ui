@@ -2,7 +2,7 @@ import React, { memo } from "react";
 
 import { DashboardGrid, DashboardColumn, KpiCard } from "@/components";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from '@/utils';
+import { formatMoney } from '@/utils';
 const FleetFinancial = ({
   financial = {
     totalFuel: 0,
@@ -17,7 +17,7 @@ const FleetFinancial = ({
     {
       title: "هزینه سوخت",
 
-      value: formatNumber(financial.totalFuel ?? 0),
+      value: formatMoney(financial.totalFuel ?? 0),
 
       color: "warning",
 
@@ -27,7 +27,7 @@ const FleetFinancial = ({
     {
       title: "هزینه‌های جاری",
 
-      value: formatNumber(financial.totalExpense ?? 0),
+      value: formatMoney(financial.totalExpense ?? 0),
 
       color: "info",
 
@@ -37,7 +37,7 @@ const FleetFinancial = ({
     {
       title: "هزینه هر خودرو",
 
-      value: formatNumber(financial.costPerVehicle ?? 0),
+      value: formatMoney(financial.costPerVehicle ?? 0),
 
       color: "primary",
 

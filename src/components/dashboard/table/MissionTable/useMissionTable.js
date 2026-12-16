@@ -6,6 +6,9 @@ import useDashboardWidget from "@/pages/dashboard/hooks/useDashboardWidget";
 import useDashboardSearch from "@/pages/dashboard/hooks/useDashboardSearch";
 import { formatJalaliDate } from "@/utils";
 import { useTranslatedColumns } from "../../../../hooks";
+import { plateColumn } from "@/components/common/plate";
+import { tripTypeLabel, formatMissionRoute } from "@/modules/missions/constants";
+import i18n from "@/i18n";
 const useMissionTable = () => {
   const { filters } = useDashboardSearch();
 
@@ -26,7 +29,7 @@ const useMissionTable = () => {
       },
 
       {
-        field: "vehicleName",
+        ...plateColumn({ field: "vehicleName" }),
         headerName: "خودرو",
         flex: 1,
       },
@@ -38,15 +41,19 @@ const useMissionTable = () => {
       },
 
       {
-        field: "originLocation",
-        headerName: "مبدأ",
-        width: 100,
+        field: "route",
+        headerName: "مسیر",
+        minWidth: 220,
+        flex: 1.5,
+        renderCell: ({ row }) => formatMissionRoute(row.originLocation, row.destinationLocation, row.tripType),
+        valueFormatter: (_value, row) => formatMissionRoute(row.originLocation, row.destinationLocation, row.tripType),
       },
 
       {
-        field: "destinationLocation",
-        headerName: "مقصد",
-        width: 100,
+        field: "tripType",
+        headerName: "نوع",
+        width: 110,
+        renderCell: ({ value }) => i18n.t(tripTypeLabel(value)),
       },
 
       {
@@ -59,7 +66,7 @@ const useMissionTable = () => {
       {
         field: "status",
         headerName: "وضعیت",
-        width: 140,
+        width: 130,
         align: "right",
       },
     ],

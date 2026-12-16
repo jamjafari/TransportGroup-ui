@@ -9,12 +9,9 @@ let inFlight = null;
 
 const refreshSession = () => {
   if (!inFlight) {
-    // فقط برای انتقال نشست‌های نسخه‌ی قبلی؛ سرور کوکی را تنظیم می‌کند و بعد از آن دیگر لازم نیست
-    const legacyRefreshToken = tokenManager.getLegacyRefreshToken();
-    const body = legacyRefreshToken ? { refreshToken: legacyRefreshToken } : {};
-
+    // ✅ فقط کوکی HttpOnly؛ سرور دیگر توکن در بدنه را نمی‌پذیرد
     inFlight = axiosClient
-      .post('/auth/refresh-token', body)
+      .post('/auth/refresh-token', {})
       .then((response) => {
         tokenManager.clearLegacy();
         tokenManager.setToken(response.data.accessToken);

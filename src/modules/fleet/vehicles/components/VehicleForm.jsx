@@ -9,9 +9,11 @@ import VehicleTechnicalSection from "../sections/VehicleTechnicalSection";
 import { jalaliYearToGregorian, sanitizeNumericFields } from "@/utils";
 
 import vehicleSchema from "../validation/vehicleSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   plateNumber: "",
+  plateColor: 1, // PlateColor.White (شخصی)
   brand: "",
   model: "",
   productionYear: "",
@@ -52,6 +54,7 @@ const VehicleForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="vehicles" setFieldValue={setFieldValue} />
           <VehicleGeneralSection
             values={values}
             errors={errors}

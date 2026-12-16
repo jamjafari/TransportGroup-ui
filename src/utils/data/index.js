@@ -12,4 +12,20 @@ export {
 
 export { setDateLocale, getDateLocale } from './dateLocale';
 
-export { formatNumber, formatCurrency } from './formatNumber';
+export { formatNumber } from './formatNumber';
+export {
+  CURRENCY_DEFAULTS,
+  CURRENCY_SCALES,
+  currencyName,
+  formatCurrency,
+  formatMoney,
+  formatMoneyExact,
+  formatScaled,
+  getCurrency,
+  getCurrencyVersion,
+  moneyUnit,
+  scaleName,
+  setCurrency,
+  subscribeCurrency,
+  toScaled,
+} from './currency';

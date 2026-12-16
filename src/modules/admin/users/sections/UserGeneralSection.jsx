@@ -56,6 +56,19 @@ const UserGeneralSection = ({
           />
         </Grid>
 
+        <Grid size={{ xs: 12, md: 6 }}>
+          <AppTextField
+            fullWidth
+            label="موبایل (برای پیامک بازنشانی رمز)"
+            name="mobileNumber"
+            value={values.mobileNumber}
+            onChange={onChange}
+            helperText={errors?.mobileNumber || "نمونه: 09121234567"}
+            error={!!errors?.mobileNumber}
+            slotProps={{ htmlInput: { dir: "ltr", inputMode: "tel", maxLength: 20 } }}
+          />
+        </Grid>
+
         {!isEdit && (
           <Grid size={{ xs: 12, md: 6 }}>
             <AppTextField
@@ -76,7 +89,7 @@ const UserGeneralSection = ({
           <AppSwitch
             label="کاربر فعال است"
             name="isActive"
-            checked={values.isActive}
+            checked={!!values.isActive}
             onChange={(e) => setFieldValue("isActive", e.target.checked)}
           />
         </Grid>
@@ -85,7 +98,7 @@ const UserGeneralSection = ({
           <AppSwitch
             label="حساب قفل باشد"
             name="isLock"
-            checked={values.isLock}
+            checked={!!values.isLock}
             onChange={(e) => setFieldValue("isLock", e.target.checked)}
           />
         </Grid>

@@ -8,6 +8,7 @@ import DriverGeneralSection from "../sections/DriverGeneralSection";
 import DriverTechnicalSection from "../sections/DriverTechnicalSection";
 
 import driverSchema from "../validation/driverSchema";
+import ConversationalEntryPanel from '@/modules/conversationalEntry/components/ConversationalEntryPanel';
 
 const defaultValues = {
   personnelCode: "",
@@ -50,6 +51,7 @@ const DriverForm = ({ initialValues = defaultValues, onSubmit }) => {
     >
       {({ values, handleChange, setFieldValue, resetForm }) => (
         <Stack spacing={4}>
+          <ConversationalEntryPanel formKey="drivers" setFieldValue={setFieldValue} />
           <DriverGeneralSection
             values={values}
             errors={errors}

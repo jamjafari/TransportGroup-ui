@@ -1,13 +1,16 @@
-import React, { memo } from "react";
+import React, { memo, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import { StatusChip, AppDataGrid, AttachmentsButton } from "@/components";
-import { formatJalaliDate, formatNumber } from "@/utils";
+import { formatJalaliDate, formatScaled, moneyUnit } from "@/utils";
 import { ATTACHMENT_OWNER_TYPE } from "@/constants/attachmentTypes";
 import { getStatusLabel } from "@/utils/statusLabels"; // ✅ اضافه شد
 import { useTranslatedColumns } from "../../../../../hooks";
 import i18n from '@/i18n';
-const baseColumns = [
-  { field: "plateNumber", headerName: "پلاک", flex: 1 },
+import { plateColumn } from "@/components/common/plate";
+// ✅ ستون‌های money: عنوان با واحد مبالغ (مثلاً «مبلغ (میلیون تومان)») و عدد با ضریب
+const BASE_COLUMNS = [
+  plateColumn({ field: "plateNumber", headerName: "پلاک", flex: 1 }),
   { field: "vehicleName", headerName: "نام خودرو", flex: 1.5 },
   { field: "serviceType", headerName: "نوع سرویس", flex: 1.5 },
   {
@@ -26,10 +29,9 @@ const baseColumns = [
   { field: "remainingKm", headerName: "باقی‌مانده", flex: 1, type: "number" },
   {
     field: "amount",
-    headerName: "هزینه",
+    headerName: "هزینه ({{unit}})",
     flex: 1.2,
-    renderCell: ({ value }) =>
-      value != null ? formatNumber(value) : "—",
+    money: true,
   },
   {
     field: "status",
@@ -53,6 +55,16 @@ const baseColumns = [
 ];
 
 const ServiceReportTable = ({ rows = [], loading }) => {
+  const { t } = useTranslation();
+  const baseColumns = useMemo(
+    () =>
+      BASE_COLUMNS.map(({ money, ...column }) =>
+        money
+          ? { ...column, headerName: t(column.headerName, { unit: moneyUnit() }), renderCell: ({ value }) => formatScaled(value) }
+          : column,
+      ),
+    [t],
+  );
   const columns = useTranslatedColumns(baseColumns);
 
   return (

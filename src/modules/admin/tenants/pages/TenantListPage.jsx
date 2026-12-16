@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 
 import { useNavigate } from "react-router-dom";
-import { Box } from "@mui/material";
+import { Alert, Box } from "@mui/material";
 import {
   AppDataGrid,
   AppButton,
@@ -15,10 +15,16 @@ import AddTenantAdminDialog from "../components/AddTenantAdminDialog";
 import { useTranslatedColumns } from "@/hooks";
 import { useTranslation } from "react-i18next";
 import i18n from '@/i18n';
+import { COMMERCIAL_ENABLED } from '@/config/features';
 const TenantListPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { tenants, loading, getTenants, deleteTenant } = useTenant();
+  const { tenants, loading, getTenants, deleteTenant, startTrial } = useTenant();
+
+  // ✅ شروع دوره‌ی آزمایشی: پیام موفقیت/خطا بالای جدول
+  const [trialTarget, setTrialTarget] = useState(null);
+  const [trialBusy, setTrialBusy] = useState(false);
+  const [trialMessage, setTrialMessage] = useState(null);
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [adminTarget, setAdminTarget] = useState(null);
@@ -33,6 +39,29 @@ const TenantListPage = () => {
     setDeleteTarget(null);
     getTenants();
   }, [deleteTarget, deleteTenant, getTenants]);
+
+  const handleTrialConfirm = useCallback(async () => {
+    if (!trialTarget) return;
+    setTrialBusy(true);
+    setTrialMessage(null);
+    try {
+      const info = await startTrial(trialTarget.id);
+      setTrialMessage({
+        severity: "success",
+        text: t('دوره‌ی آزمایشی برای «{{name}}» شروع شد؛ تا {{date}} فعال است.', {
+          name: trialTarget.name,
+          date: new Intl.DateTimeFormat(t('fa-IR') === 'fa-IR' ? 'fa-IR' : 'en-GB').format(new Date(info.trialEndsAt)),
+        }),
+      });
+      setTrialTarget(null);
+      getTenants();
+    } catch (err) {
+      setTrialMessage({ severity: "error", text: err?.message || t('شروع دوره‌ی آزمایشی انجام نشد.') });
+      setTrialTarget(null);
+    } finally {
+      setTrialBusy(false);
+    }
+  }, [trialTarget, startTrial, getTenants, t]);
 
   const baseColumns = useMemo(
     () => [
@@ -70,9 +99,21 @@ const TenantListPage = () => {
       {
         field: "actions",
         headerName: "عملیات",
-        width: 220,
+        width: 320,
         renderCell: ({ row }) => (
           <>
+            {COMMERCIAL_ENABLED && (
+              <AppButton
+                size="small"
+                color="warning"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setTrialTarget(row);
+                }}
+                labelKey="دوره آزمایشی"
+              />
+            )}
+
             <AppButton
               size="small"
               onClick={(e) => {
@@ -116,6 +157,12 @@ const TenantListPage = () => {
         </AppButton>
       </Box>
 
+      {trialMessage && (
+        <Alert severity={trialMessage.severity} sx={{ mb: 2 }} onClose={() => setTrialMessage(null)}>
+          {trialMessage.text}
+        </Alert>
+      )}
+
       <AppDataGrid
         rows={tenants}
         columns={columns}
@@ -138,6 +185,19 @@ const TenantListPage = () => {
         severity="error"
         onConfirm={handleDeleteConfirm}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={!!trialTarget}
+        title="شروع دوره آزمایشی"
+        message={t('برای «{{name}}» دوره‌ی آزمایشی یک‌ماهه با فعالیت محدود شروع شود؟ پس از پایان دوره، اطلاعات فقط خواندنی می‌شود.', {
+          name: trialTarget?.name,
+        })}
+        confirmText={trialBusy ? 'در حال شروع…' : 'شروع'}
+        cancelText="انصراف"
+        severity="info"
+        onConfirm={handleTrialConfirm}
+        onCancel={() => setTrialTarget(null)}
       />
 
       <AddTenantAdminDialog

@@ -17,7 +17,7 @@ const FinancialMonthlyChart = ({
         {t('هزینه های ماهانه')}
       </Typography>
 
-      <AreaChart
+      <AreaChart money
         categories={data.categories}
         series={data.series}
         tooltip

@@ -94,6 +94,12 @@ const dashboardService = {
     return unwrap(response, 'خطا در دریافت هشدارهای بیمه و معاینه فنی');
   },
 
+  async getTrafficFines() {
+    const response = await dashboardApi.getTrafficFinesRaw();
+
+    return unwrap(response, 'خطا در دریافت جرایم رانندگی');
+  },
+
   // --------------------------------
   // Fuel
   // --------------------------------

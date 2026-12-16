@@ -40,6 +40,11 @@ const TenantProvider = ({ children }) => {
       return true;
     }
 
+    // ✅ دوره‌ی آزمایشیِ در جریان بر تاریخ اشتراکِ قدیمی/لغوشده اولویت دارد
+    if (tenant.trialEndsAt && new Date(tenant.trialEndsAt) >= new Date()) {
+      return false;
+    }
+
     if (!tenant.subscriptionExpiresAt) {
       return false;
     }
@@ -47,14 +52,23 @@ const TenantProvider = ({ children }) => {
     return new Date(tenant.subscriptionExpiresAt) < new Date();
   }, [tenant]);
 
+  // ✅ دوره‌ی آزمایشی: از TrialEndsAt سرور؛ null یعنی سازمان آزمایشی نیست
+  const trial = useMemo(() => {
+    if (!tenant?.trialEndsAt) return null;
+    const endsAt = new Date(tenant.trialEndsAt);
+    const daysLeft = Math.max(0, Math.ceil((endsAt.getTime() - Date.now()) / 86400000));
+    return { endsAt, daysLeft, expired: endsAt.getTime() < Date.now() };
+  }, [tenant]);
+
   const value = useMemo(
     () => ({
       tenant,
       loading,
       isSubscriptionExpired,
+      trial,
       refetch: fetchTenant,
     }),
-    [tenant, loading, isSubscriptionExpired, fetchTenant],
+    [tenant, loading, isSubscriptionExpired, trial, fetchTenant],
   );
 
   return (
